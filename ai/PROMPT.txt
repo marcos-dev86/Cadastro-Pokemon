@@ -1,275 +1,228 @@
-Faça uma análise técnica completa de todo este projeto, desenvolvido em **Node.js**, com o objetivo de compreender sua arquitetura, identificar problemas existentes e implementar uma conexão completa e funcional com o banco de dados.
-
-Não quero apenas uma análise ou sugestões. Quero que você trabalhe diretamente no código existente, implemente as alterações necessárias, execute testes e entregue somente os arquivos que realmente foram criados ou modificados.
-
----
-
-## 1. ANÁLISE INICIAL DO PROJETO
-
-Antes de realizar qualquer alteração, analise toda a estrutura do projeto.
-
-Investigue:
-
-- Estrutura de diretórios e organização dos arquivos.
-- Arquitetura e padrões de desenvolvimento utilizados.
-- Tecnologias, frameworks e bibliotecas instaladas.
-- Arquivo `package.json` e suas dependências.
-- Scripts de execução, desenvolvimento e build.
-- Arquivos de configuração.
-- Variáveis de ambiente e suas respectivas utilizações.
-- Rotas, controllers, services, repositories e models.
-- Middlewares, autenticação e autorização.
-- Estrutura atual de acesso e manipulação de dados.
-- Integrações externas e dependências entre módulos.
-- Funcionalidades existentes que dependem de persistência de dados.
-
-Identifique como o projeto funciona atualmente, como os módulos se comunicam e quais partes ainda não estão implementadas ou estão incompletas.
-
-Não comece modificando arquivos antes de compreender a arquitetura existente.
-
-## 2. INTEGRAÇÃO COMPLETA COM O BANCO DE DADOS
-
-Meu objetivo é ter uma integração completa entre a aplicação Node.js e o banco de dados.
-
-Analise a implementação atual e identifique tudo o que precisa ser criado, corrigido ou adaptado para que a aplicação consiga realizar operações reais no banco.
-
-Verifique:
-
-- Configuração e inicialização da conexão.
-- Driver ou ORM utilizado.
-- Compatibilidade entre a aplicação e o banco de dados.
-- Configuração de pool de conexões, quando aplicável.
-- Gerenciamento de conexões e encerramento adequado.
-- Models, entidades e schemas.
-- Relacionamentos entre tabelas.
-- Chaves primárias e estrangeiras.
-- Integridade e consistência dos dados.
-- Migrations e criação das estruturas necessárias.
-- Seeders, caso sejam necessários.
-- Tratamento de erros de conexão e consultas.
-- Repositórios e camada de persistência.
-- Operações CRUD completas.
-
-Não quero apenas uma conexão estabelecida.
-
-Quero que todas as funcionalidades existentes no projeto que dependem de persistência de dados estejam efetivamente integradas ao banco, utilizando dados reais.
-
-## 3. ATENÇÃO ESPECIAL AO ARQUIVO .ENV
-
-**IMPORTANTE: IGNORE COMPLETAMENTE A CONFIGURAÇÃO ANTIGA DO BANCO DE DADOS PRESENTE NO ARQUIVO `.env`.**
-
-Eu já substituí as informações de conexão e atualizei as credenciais.
-
-Portanto:
-
-- Não utilize valores antigos de conexão.
-- Não tente recuperar ou reutilizar configurações anteriores.
-- Não sobrescreva minhas variáveis de ambiente.
-- Não substitua minhas credenciais atuais.
-- Identifique quais variáveis de ambiente a implementação espera utilizar.
-- Adapte o código para trabalhar com a configuração atualizada.
-- Não exponha senhas, tokens ou credenciais nos logs ou na documentação.
-
-Se houver incompatibilidade entre a implementação existente e as novas configurações, ajuste o código para utilizar as variáveis atuais, sem alterar seus valores.
-
-Não crie um novo `.env` com credenciais fictícias.
-
-Se necessário, documente apenas os nomes das variáveis esperadas, sem seus valores.
-
-## 4. IMPLEMENTAÇÃO E CORREÇÕES
-
-Após concluir a análise, comece a implementar as alterações necessárias.
-
-Quero que você:
-
-1. Corrija problemas encontrados na configuração do banco.
-2. Implemente ou corrija o módulo responsável pela conexão.
-3. Organize a camada de acesso aos dados.
-4. Ajuste os models e relacionamentos.
-5. Integre controllers e services à persistência real.
-6. Elimine dados simulados (mocks), quando houver necessidade de substituí-los por dados reais.
-7. Implemente validações e tratamento adequado de erros.
-8. Garanta que as consultas utilizem parâmetros seguros contra SQL Injection.
-9. Implemente transações quando operações relacionadas exigirem atomicidade.
-10. Garanta que a aplicação não dependa de conexões duplicadas ou mal gerenciadas.
-11. Corrija inconsistências entre as estruturas esperadas pelo código e as existentes no banco.
-12. Garanta que as operações de leitura, criação, atualização e exclusão funcionem corretamente.
-
-Respeite a arquitetura existente sempre que ela estiver bem estruturada.
-
-Não faça refatorações desnecessárias e não crie arquivos ou abstrações sem necessidade técnica real.
-
-## 5. SEGURANÇA E INTEGRIDADE
-
-Durante toda a implementação:
-
-- Não exponha credenciais.
-- Não deixe senhas ou tokens diretamente no código.
-- Não utilize consultas SQL vulneráveis.
-- Não remova validações de segurança existentes.
-- Preserve autenticação e autorização.
-- Não apague dados existentes.
-- Não execute operações destrutivas sem autorização.
-- Não execute migrations destrutivas sem aprovação.
-- Não altere tabelas ou relacionamentos sem compreender seus impactos.
-- Preserve a compatibilidade com as funcionalidades atuais.
-
-Qualquer alteração que possa causar perda de dados deverá ser identificada e documentada antes de ser executada.
-
-## 6. TESTES E VALIDAÇÃO
-
-Depois da implementação, execute testes para verificar o funcionamento real da integração.
-
-Valide:
-
-- Inicialização da aplicação.
-- Conexão efetiva com o banco.
-- Execução de consultas.
-- Leitura e gravação de dados.
-- Operações de atualização e exclusão.
-- Relacionamentos entre entidades.
-- Funcionamento das rotas que dependem do banco.
-- Tratamento de falhas de conexão.
-- Integridade dos dados.
-- Ausência de erros de execução.
-- Compatibilidade com os scripts existentes.
-- Build e testes automatizados, quando disponíveis.
-
-Execute os scripts disponíveis no projeto e corrija os problemas encontrados.
-
-Não considere a integração concluída apenas porque a aplicação iniciou sem apresentar erros.
-
-É necessário comprovar que as operações de banco de dados realmente funcionam.
-
-Se algum teste não puder ser executado por falta de acesso, configuração ou dependência externa, informe claramente essa limitação. Não simule resultados positivos.
-
-## 7. REGRAS OBRIGATÓRIAS DE EXECUÇÃO
-
-- Trabalhe diretamente sobre o projeto existente.
-- Não reconstrua o projeto do zero.
-- Não remova funcionalidades existentes para facilitar a integração.
-- Não substitua tecnologias sem justificativa técnica.
-- Não altere minhas credenciais atuais.
-- Não sobrescreva o `.env`.
-- Não invente tabelas, campos ou relacionamentos sem analisar o domínio da aplicação.
-- Não deixe implementações incompletas.
-- Não deixe funções apenas simuladas quando deveriam utilizar o banco real.
-- Não esconda erros utilizando tratamentos genéricos.
-- Não faça alterações desnecessárias em arquivos que já funcionam.
-- Mantenha o código organizado, modular e seguindo boas práticas de Node.js.
-- Preserve a compatibilidade com o restante do sistema.
-- Teste as alterações antes de finalizar.
-
-## 8. ENTREGA DOS ARQUIVOS ALTERADOS
-
-**ESTA ETAPA É OBRIGATÓRIA E DEVE SER SEGUIDA RIGOROSAMENTE.**
-
-Ao finalizar o trabalho, quero receber somente os arquivos que foram criados ou modificados durante a execução.
-
-Não quero receber o projeto inteiro.
-
-### 8.1. Arquivos do projeto
-
-- Envie somente os arquivos novos ou modificados.
-- Não envie arquivos que permaneceram intactos.
-- Preserve a estrutura original de diretórios.
-- Inclua todos os arquivos novos necessários para o funcionamento da implementação.
-- Não envie o projeto inteiro compactado.
-- Não envie dependências ou pastas geradas automaticamente, como `node_modules`, `dist` ou caches, salvo necessidade técnica indispensável.
-- Não envie arquivos duplicados.
-- Não envie arquivos temporários ou desnecessários.
-
-A estrutura da entrega deverá permitir que eu identifique facilmente onde cada arquivo deve ser colocado no projeto original.
-
-### 8.2. Primeiro arquivo TXT: PROMPT.txt
-
-Crie um arquivo chamado exatamente:
-
-`PROMPT.txt`
-
-Ele deverá conter o prompt completo utilizado como instrução para a execução do trabalho, incluindo objetivos, requisitos, regras, orientações e critérios de entrega.
-
-### 8.3. Segundo arquivo TXT: ALTERACOES_REALIZADAS.txt
-
-Crie um arquivo chamado exatamente:
-
-`ALTERACOES_REALIZADAS.txt`
-
-Esse documento deverá apresentar um relatório técnico detalhado contendo:
-
-- Resumo geral do trabalho.
-- Arquitetura encontrada no projeto.
-- Problemas identificados durante a análise.
-- Alterações realizadas.
-- Arquivos criados, modificados e suas respectivas localizações.
-- Explicação do que foi implementado em cada arquivo.
-- Configuração da conexão com o banco de dados.
-- Models, tabelas e relacionamentos envolvidos.
-- Migrations e alterações estruturais realizadas.
-- Rotas, controllers e services integrados.
-- Funcionalidades que passaram a utilizar dados reais.
-- Testes executados e seus respectivos resultados.
-- Problemas que não puderam ser resolvidos.
-- Pendências e limitações encontradas.
-- Instruções necessárias para executar a implementação.
-
-Não inclua senhas, tokens, credenciais ou valores sensíveis nesse documento.
-
-### 8.4. Organização final da entrega
-
-Organize tudo em uma pasta de entrega, preservando a estrutura de diretórios dos arquivos do projeto.
-
-Os dois documentos TXT deverão ficar na raiz dessa pasta.
-
-Exemplo ilustrativo:
-
-ENTREGA/
-├── PROMPT.txt
-├── ALTERACOES_REALIZADAS.txt
-├── src/
-│   ├── config/
-│   │   └── database.js
-│   ├── models/
-│   │   └── User.js
-│   └── services/
-│       └── UserService.js
-└── ...
-
-O exemplo acima é apenas ilustrativo. Inclua exclusivamente os arquivos que realmente foram criados ou modificados.
-
-## 9. RELATÓRIO FINAL
-
-Antes de encerrar, confira se:
-
-- Todos os arquivos alterados estão na pasta de entrega.
-- Todos os arquivos novos necessários foram incluídos.
-- Os dois arquivos TXT foram criados.
-- Os caminhos dos arquivos foram preservados.
-- Nenhum arquivo intacto foi incluído desnecessariamente.
-- Nenhuma credencial foi exposta.
-- Os testes foram executados e documentados corretamente.
-- A documentação corresponde exatamente ao que foi implementado.
-
-Se possível, disponibilize a pasta de entrega compactada em ZIP para facilitar o recebimento, mantendo também os arquivos organizados.
-
----
-
-# OBJETIVO FINAL
-
-Quero transformar a integração atual em uma implementação de banco de dados funcional, consistente, segura e pronta para utilização real.
-
-**Sua responsabilidade é:**
-
-1. Analisar completamente o projeto Node.js.
-2. Compreender sua arquitetura e funcionamento.
-3. Identificar problemas e inconsistências.
-4. Implementar a integração completa com o banco de dados.
-5. Corrigir os problemas encontrados.
-6. Testar e validar o funcionamento.
-7. Documentar tudo o que foi realizado.
-8. Entregar somente os arquivos novos ou modificados.
-9. Criar obrigatoriamente `PROMPT.txt` e `ALTERACOES_REALIZADAS.txt`.
-
-**NÃO QUERO APENAS INSTRUÇÕES SOBRE COMO FAZER. EXECUTE O TRABALHO DIRETAMENTE NO PROJETO.**
-
-**IMPORTANTE: NÃO ENVIE O PROJETO COMPLETO. ENVIE EXCLUSIVAMENTE OS ARQUIVOS ALTERADOS, OS ARQUIVOS NOVOS NECESSÁRIOS E OS DOIS DOCUMENTOS TXT OBRIGATÓRIOS.**
+PROMPT DE EXECUÇÃO - PROJETO "CADASTRO POKEMON" (Node.js + PostgreSQL/Neon + Vercel)
+Versão atualizada em 2026-11-30 (cobre tudo o que foi feito até o commit 7e03aca)
+
+Repositório: https://github.com/marcos-dev86/Cadastro-Pokemon
+Base de partida desta versão: commit 3a1cc26 ("feat: conecção com o banco( postgreeSQL )").
+Estado a considerar ao trabalhar: HEAD do branch principal (commit 7e03aca).
+
+Você deve trabalhar DIRETAMENTE no código existente, executar os testes e entregar somente os
+arquivos criados ou modificados. Não quero apenas análise ou sugestões.
+
+==============================================================================================
+0. CONTEXTO REAL DO PROJETO (não presuma nada além disto; confirme lendo o código)
+==============================================================================================
+
+Aplicação pequena, sem framework, Node.js CommonJS (testado no Node 22), arquivos "flat" na raiz.
+
+  index.html, style.css, script.js   Front-end estático (formulário e cards do baralho).
+                                     script.js consulta a PokéAPI no navegador e chama /api/baralho.
+  server.js                          Servidor HTTP nativo (módulo http): rotas da API, estáticos,
+                                     validação de entrada, mapeamento de erros para status HTTP.
+                                     Exporta criarServidor(); só chama listen() quando executado
+                                     diretamente (require.main === module).
+  script_db.js                       Camada de dados. Neon (PostgreSQL) acessado por HTTP com fetch,
+                                     sem driver nem ORM, consultas parametrizadas ($1, $2...).
+  validacao.js                       Validação das entradas da API.
+  schema.sql, migrate.js             Estrutura da tabela "baralho" e migração idempotente.
+  api/index.js                       Adaptador serverless da Vercel: reaproveita criarServidor() e
+                                     exporta (req, res) => servidor.emit('request', req, res).
+  vercel.json                        Rewrite de /api/(.*) para /api/index.
+  test/                              33 testes (node:test): validacao, migrate, api + neon-shim.js
+                                     (servidor local que imita o endpoint HTTP do Neon, usa PGlite).
+  ai/PROMPT.txt, ai/ALTERACOES_REALIZADAS.txt   Documentação do trabalho (estes dois arquivos).
+
+Tecnologias fixas (não trocar sem justificativa técnica escrita): Node.js CommonJS, dotenv,
+Neon via HTTP, PGlite (somente em testes), Vercel como destino de deploy.
+
+Domínio: uma única entidade (Pokémon do baralho), sem relacionamentos.
+  Tabela baralho: id (identity, PK), nome VARCHAR(50), combatPower INT (>= 100), img TEXT,
+  treinador VARCHAR(50), tipos TEXT (lista separada por vírgula); índice único em lower(nome).
+  Regras de negócio: nome 3 a 50 caracteres; poder inteiro >= 100; nome sem repetição (sem
+  diferenciar maiúsculas); no máximo 12 Pokémon (LIMITE_BARALHO); maior poder = campeão.
+
+API:
+  GET /api/saude | GET, POST /api/baralho | GET, PUT, PATCH, DELETE /api/baralho/:id
+  Status esperados: 200/201, 400, 404, 405, 409, 413, 503 (banco indisponível), 500.
+
+Variáveis de ambiente (somente NOMES): DATABASE_URL (obrigatória), PORT (opcional, padrão 3002),
+NEON_HTTP_ENDPOINT (opcional, só para testes/proxy local).
+
+==============================================================================================
+1. OBJETIVO DESTA EXECUÇÃO
+==============================================================================================
+
+Manter e evoluir a integração Node.js <-> PostgreSQL (Neon) já implementada, de forma que:
+
+  a) o baralho seja lido, criado, atualizado e removido no banco real, sem mocks nem fallbacks
+     silenciosos, tanto no uso local (npm start) quanto na Vercel (api/index.js);
+  b) todas as alterações feitas DEPOIS do commit 3a1cc26 estejam analisadas, validadas e
+     corrigidas quando houver erro;
+  c) nenhuma credencial fique exposta no código, nos logs, na documentação ou no git.
+
+Tarefas obrigatórias, nesta ordem:
+
+  1. ANALISAR primeiro, sem modificar nada:
+     - git log --stat 3a1cc26..HEAD e git diff 3a1cc26 HEAD, commit por commit;
+     - leitura de server.js, script_db.js, validacao.js, migrate.js, schema.sql, script.js,
+       api/index.js, vercel.json, package.json, .gitgnore/.gitignore e test/*;
+     - o que cada commit alterou, o efeito líquido e se algo ficou incoerente com o restante.
+  2. VERIFICAR especificamente, com evidência (comando e saída resumida) para cada item:
+     a) existe algum segredo (usuário, senha, host de banco, token) em QUALQUER commit do
+        histórico? Procure no histórico inteiro (git log -p --all), não só na versão atual.
+        Se existir, NÃO reproduza o valor em nenhum lugar: informe apenas o commit e o arquivo
+        e instrua a rotação da credencial;
+     b) o arquivo de ignore tem o nome correto (.gitignore)? Confirme com git check-ignore -v
+        .env node_modules e com git status após npm install;
+     c) api/index.js funciona quando carregado como a Vercel faz: exporta função, não chama
+        listen(), responde 503 controlado sem DATABASE_URL e não derruba o processo;
+     d) o rewrite do vercel.json preserva o caminho /api/... recebido pelo roteador do server.js
+        (se não puder ser comprovado localmente, declare como NÃO verificado);
+     e) na Vercel, onde ficam os arquivos estáticos (index.html, style.css, script.js) e se os
+        arquivos de código-fonte (server.js, script_db.js, schema.sql, test/) ficam acessíveis
+        publicamente; se necessário, proponha o ajuste mínimo (ex.: configuração no
+        vercel.json), sem quebrar o uso local;
+     f) script.js usa caminhos relativos para a API (funciona local e na Vercel).
+  3. CORRIGIR apenas o que for realmente defeito comprovado, com a menor alteração possível
+     (exemplo já conhecido: renomear .gitgnore para .gitignore).
+  4. TESTAR (seção 5) e DOCUMENTAR (seção 7).
+
+Se algo não puder ser comprovado por falta de acesso (Neon real, conta Vercel, internet,
+PokéAPI), escreva exatamente "NÃO VERIFICADO" e o motivo. Nunca simule resultado positivo.
+
+==============================================================================================
+2. ATENÇÃO ESPECIAL AO .ENV E ÀS CREDENCIAIS
+==============================================================================================
+
+IMPORTANTE: O .env atual pertence a mim e contém credenciais reais e atualizadas.
+
+  - Não leia o valor para repeti-lo em qualquer saída; trabalhe só com os NOMES das variáveis.
+  - Não sobrescreva, não recrie, não "corrija" nem apague o meu .env.
+  - Não crie .env com valores fictícios dentro do projeto entregue. Para testes, use valores
+    fictícios definidos dentro do próprio teste, apontando só para 127.0.0.1.
+  - Não grave senha, usuário, host ou string de conexão em código, vercel.json, README, logs,
+    mensagens de erro ao cliente, relatórios ou nesta documentação.
+  - Se encontrar uma credencial no histórico do git, trate-a como COMPROMETIDA: reporte o
+    commit/arquivo (sem o valor), recomende rotacionar a senha no provedor do banco e atualizar
+    a DATABASE_URL local e na Vercel. Reescrever histórico (git filter-repo/BFG) é recomendação
+    opcional e nunca deve ser executada por você sem minha autorização.
+  - Se o código esperar um nome de variável diferente do que existe, ajuste o código para usar
+    o nome atual; nunca altere o valor.
+
+==============================================================================================
+3. REGRAS DE IMPLEMENTAÇÃO
+==============================================================================================
+
+  - Respeite a arquitetura flat existente. Crie arquivo ou abstração nova somente com
+    necessidade técnica real e justificada no relatório.
+  - Consultas sempre parametrizadas; nomes de coluna dinâmicos só a partir de lista fixa interna.
+  - Limite de 12 e unicidade do nome continuam garantidos de forma atômica (transação +
+    advisory lock + índice único). Não enfraquecer.
+  - Erros de banco nunca viram [] ou null; o cliente recebe mensagem genérica (sem host, usuário
+    ou senha) e o detalhe técnico vai só para o log do servidor, já com credenciais mascaradas.
+  - Mantenha compatibilidade com: npm start, npm run migrate, npm test e o deploy na Vercel.
+  - Não remova validações, funcionalidades nem testes existentes. Não troque Neon/HTTP por
+    "pg"/ORM sem justificativa técnica e minha aprovação.
+  - Nada destrutivo: sem DROP, TRUNCATE, DELETE em massa ou migration que perca dados, a menos
+    que eu autorize. Qualquer risco de perda de dados deve ser descrito antes de executar.
+  - Não exigir autenticação nova sem pedido, mas registre que a API não tem autenticação e que
+    na Vercel ela passa a ficar acessível pela internet.
+
+==============================================================================================
+4. DEPLOY NA VERCEL (escopo específico)
+==============================================================================================
+
+  - DATABASE_URL deve ser cadastrada em Project Settings > Environment Variables; o .env não é
+    enviado pela Vercel. Documente isso (apenas o nome da variável).
+  - Não crie nem altere variáveis de ambiente da minha conta; apenas instrua.
+  - Qualquer mudança em vercel.json ou api/index.js deve ser mínima, testável localmente e
+    explicada (o que muda, por que, como reverter).
+  - Descreva como validar após o deploy: abrir /api/saude e esperar {"banco":"ok", ...}.
+
+==============================================================================================
+5. TESTES E CRITÉRIOS DE ACEITE
+==============================================================================================
+
+Execute e informe a saída resumida de cada comando:
+
+  1. npm install
+  2. npm test            Critério: todos os testes aprovados (estado atual: 33/33). Se criar
+                         código novo, crie testes para ele; se não houver como testar
+                         (ex.: rewrite da Vercel), declare a lacuna.
+  3. node --check em todos os .js.
+  4. Teste de fumaça do api/index.js carregado como a Vercel faz (sem DATABASE_URL):
+     GET /api/saude e GET /api/baralho devem responder 503 controlado, sem queda do processo.
+  5. Com banco local de teste (PGlite ou PostgreSQL local, nunca o meu banco real): CRUD
+     completo, duplicado (409), limite de 12 (409), entrada inválida (400), SQL injection tratada
+     como texto, corpo grande (413), concorrência sem ultrapassar o limite, falha de banco (503)
+     sem vazar credenciais.
+  6. npm run migrate só pode ser executado contra o meu banco real se eu autorizar; caso
+     contrário, teste em banco local descartável e informe que o real não foi tocado.
+  7. git status e git check-ignore -v .env node_modules ao final, comprovando que .env e
+     node_modules/ ficam ignorados e que nenhum segredo está nos arquivos entregues
+     (ex.: busca por "postgres://" e "postgresql://" apenas com placeholders).
+
+A tarefa NÃO está concluída se: algum teste falhar; houver segredo em qualquer arquivo
+entregue; o arquivo de ignore continuar com nome errado; ou a documentação divergir do que foi
+realmente implementado.
+
+==============================================================================================
+6. ENTREGA DOS ARQUIVOS
+==============================================================================================
+
+ESTA ETAPA É OBRIGATÓRIA. Entregue SOMENTE arquivos criados ou modificados nesta execução, em
+uma pasta ENTREGA/ que preserve os caminhos do projeto:
+
+  ENTREGA/
+  ├── ai/
+  │   ├── PROMPT.txt
+  │   └── ALTERACOES_REALIZADAS.txt
+  └── (demais arquivos novos/alterados, com o caminho original)
+
+Regras:
+  - Não envie o projeto inteiro, node_modules, dist, caches, .git, .env nem arquivos intactos.
+  - Os nomes dos dois TXT são exatamente PROMPT.txt e ALTERACOES_REALIZADAS.txt e ficam na
+    pasta ai/ do repositório (como já estão versionados).
+  - Se for possível, entregue também a pasta compactada em ZIP.
+  - Não faça push, commit nem altere o repositório remoto; eu faço isso.
+
+==============================================================================================
+7. CONTEÚDO OBRIGATÓRIO DE ai/ALTERACOES_REALIZADAS.txt
+==============================================================================================
+
+Atualize o relatório existente (não apague o histórico dele) mantendo as seções e marcando o
+que mudou com [ATUALIZADO] e [NOVO]:
+
+  0. Alterações posteriores ao commit 3a1cc26: tabela com cada commit (hash, data/hora, mensagem,
+     efeito), resultado líquido e verificações feitas.
+  1. Resumo geral.
+  2. Arquitetura encontrada (incluindo a camada de implantação da Vercel).
+  3. Problemas identificados, com gravidade.
+  4. Alterações realizadas.
+  5. Arquivos criados/modificados e o que cada um faz.
+  6. Configuração do banco (somente nomes de variáveis).
+  7. Tabelas, relacionamentos e regras de integridade.
+  8. Migrations e riscos estruturais.
+  9. Rotas e integrações (inclusive a rota via rewrite da Vercel).
+  10. Funcionalidades que usam dados reais.
+  11. Testes executados, resultados e o que NÃO foi testado.
+  12. Pendências e limitações (inclusive segurança do git e ausência de autenticação).
+  13. Decisões técnicas.
+  14. Instruções para executar localmente e para implantar na Vercel.
+
+Sem senhas, tokens, hosts de banco ou strings de conexão reais em nenhum ponto.
+
+==============================================================================================
+8. CONFERÊNCIA FINAL (marque cada item antes de encerrar)
+==============================================================================================
+
+  [ ] Todos os commits após 3a1cc26 foram analisados um a um.
+  [ ] Histórico do git verificado quanto a segredos; resultado reportado sem expor valores.
+  [ ] Nome do arquivo de ignore verificado/corrigido.
+  [ ] api/index.js e vercel.json verificados, com limites declarados.
+  [ ] Testes executados; saídas documentadas; lacunas declaradas como NÃO VERIFICADO.
+  [ ] Somente arquivos novos/alterados na pasta ENTREGA, com caminhos preservados.
+  [ ] Os dois TXT atualizados estão em ENTREGA/ai/.
+  [ ] A documentação corresponde exatamente ao que foi implementado.
+
+NÃO QUERO APENAS INSTRUÇÕES. EXECUTE O TRABALHO DIRETAMENTE NO PROJETO E ENVIE EXCLUSIVAMENTE OS
+ARQUIVOS ALTERADOS, OS NOVOS NECESSÁRIOS E OS DOIS DOCUMENTOS TXT.
