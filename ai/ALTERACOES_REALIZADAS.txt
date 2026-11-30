@@ -2,6 +2,81 @@
 RELATÓRIO TÉCNICO - INTEGRAÇÃO COM BANCO DE DADOS - PROJETO "CADASTRO POKEMON"
 ==============================================================================================
 
+Atualização: 2026-11-30. Este relatório cobre o trabalho original (commit 3a1cc26, de 2026-11-18)
+e TODAS as alterações feitas depois dele, até o commit 7e03aca (2026-11-24). As seções
+originais foram mantidas e corrigidas onde ficaram desatualizadas; o que mudou está marcado
+com [ATUALIZADO] ou [NOVO]. Nenhuma senha, token ou valor de credencial aparece neste documento.
+Apenas NOMES de variáveis.
+
+----------------------------------------------------------------------------------------------
+0. ALTERAÇÕES POSTERIORES AO COMMIT 3a1cc26 [NOVO]
+----------------------------------------------------------------------------------------------
+
+Intervalo analisado: 3a1cc26..7e03aca (7 commits, todos de MarcosROS4). Resultado líquido
+entre os dois pontos: 4 arquivos (3 criados + 1 alterado), 9 linhas adicionadas, 29 removidas.
+
+ Commit   Data/hora (-03)   Mensagem original                          Efeito
+ 916b6e9  18/11 22:30       Update ALTERACOES_REALIZADAS.txt to        Removida do relatório a seção
+                            remove warnings                            "0. LEIA PRIMEIRO - 3 AVISOS"
+                                                                       (29 linhas). Os itens que
+                                                                       continuam válidos foram
+                                                                       migrados para a seção 12.
+ 0d48685  24/11 20:21       Add DATABASE_URL to .env file              Criou o arquivo .env com a
+                                                                       variável DATABASE_URL e o
+                                                                       ENVIOU PARA O GIT (ver 0.2).
+ 02b8067  24/11 20:30       Delete .env                                Apagou o .env do repositório,
+                                                                       mas o conteúdo continua no
+                                                                       histórico (commit 0d48685).
+ d9a54c1  24/11 20:32       Add files via upload                       Criou api/index.js e
+                                                                       vercel.json (ambos vazios).
+ 5557f06  24/11 20:39       Initialize API server request handling     Preencheu api/index.js.
+ 36579cc  24/11 20:39       Add rewrites configuration to vercel.json  Preencheu vercel.json.
+ 7e03aca  24/11 20:41       Add .env and node_modules to .gitignore    Criou o arquivo ".gitgnore"
+                                                                       (nome com erro; ver 0.3).
+
+0.1 Implantação na Vercel (api/index.js + vercel.json)
+  - api/index.js (4 linhas): importa criarServidor() de ../server.js, cria UMA instância do
+    servidor HTTP ao carregar o módulo e exporta uma função (req, res) que repassa cada requisição
+    com servidor.emit('request', req, res). É o adaptador que permite rodar o server.js como
+    função serverless da Vercel sem alterar o server.js. O bloco "require.main === module" do
+    server.js impede que o listen() seja chamado nesse caso (nenhuma mudança necessária lá).
+  - vercel.json (3 linhas): uma regra de rewrite que envia toda URL /api/(.*) para /api/index.
+    Assim /api/saude, /api/baralho e /api/baralho/:id chegam ao mesmo handler, que já faz o
+    roteamento internamente.
+  - Efeito: as mesmas rotas documentadas na seção 9 passam a poder ser servidas pela Vercel.
+    A camada de dados (script_db.js, Neon via HTTP, sem estado) já era compatível com ambiente
+    serverless, por isso não foi preciso alterá-la.
+  - Na Vercel o arquivo .env NÃO é enviado: DATABASE_URL precisa ser cadastrada em Project
+    Settings > Environment Variables.
+
+0.2 [CRÍTICO] Credencial no histórico do git
+  - O commit 0d48685 contém uma linha DATABASE_URL=postgresql://... com o valor real da conexão
+    (usuário, senha e host). O commit 02b8067 apagou o arquivo, mas NÃO apagou o histórico: o
+    valor continua legível por qualquer pessoa que clone o repositório (o repositório é público
+    no GitHub) e em qualquer fork/clone feito desde 24/11/2026 20:21.
+  - Isto substitui a afirmação do relatório anterior ("o .env versionado no histórico está
+    vazio, então nada vazou"), que deixou de ser verdadeira após o commit 0d48685.
+  - Ação necessária (feita por você, no painel do provedor do banco): considerar a credencial
+    COMPROMETIDA e trocar/rotacionar a senha (ou recriar o usuário/role) e atualizar a
+    DATABASE_URL local e na Vercel. Reescrever o histórico (git filter-repo / BFG) é opcional e
+    não resolve sozinho: copias já feitas continuam com o valor antigo. Este relatório não
+    reproduz o valor.
+
+0.3 [ATENÇÃO] .gitgnore não funciona
+  - O arquivo foi criado com o nome ".gitgnore" (falta o "i"). O Git só lê ".gitignore".
+  - Comprovado: com o repositório no estado do commit 7e03aca, "git check-ignore .env
+    node_modules" não ignora nada e, após "npm install", "git status" mostra node_modules/ como
+    não rastreado.
+  - Correção: git mv .gitgnore .gitignore   (conteúdo atual correto: ".env" e "node_modules/").
+
+0.4 Verificações feitas nesta atualização (2026-11-30, Node v22.23.5)
+  - npm install + npm test: 33 testes, 33 aprovados, 0 falhas (inalterado em relação ao 3a1cc26).
+  - Teste rápido de fumaça do handler api/index.js (carregado como a Vercel faria, sem
+    DATABASE_URL): exporta uma função; GET /api/saude e GET /api/baralho respondem HTTP 503
+    {"erro":"Banco de dados indisponível no momento."}, sem derrubar o processo e sem vazar dados.
+  - NÃO verificado: deploy real na Vercel, comportamento do rewrite em produção (em especial se
+    req.url chega ao handler com o caminho original /api/...), conexão com o Neon real.
+
 ----------------------------------------------------------------------------------------------
 1. RESUMO GERAL DO TRABALHO
 ----------------------------------------------------------------------------------------------
@@ -34,12 +109,16 @@ Aplicação pequena, SEM framework, em Node.js (CommonJS), 100% "flat" (arquivos
   schema.sql                           Definição da tabela "baralho".
   package.json                         Única dependência: dotenv. Sem script "start" (embora o
                                        README mandasse usar "npm start").
-  .env                                 Vazio.
+  .env                                 Vazio na entrega original [ATUALIZADO: ver seção 0.2].
 
 Tecnologias: Node 22 (testado), dotenv 18, banco PostgreSQL no Neon acessado por HTTP (sem
 driver/ORM: usa fetch direto no endpoint https://<host>/sql com o cabeçalho
 Neon-Connection-String). Integração externa: PokéAPI (consultada pelo NAVEGADOR em script.js
 para validar o nome, obter tipos, imagem e poder base).
+
+[NOVO] Camada de implantação adicionada depois: api/index.js (adaptador serverless) e vercel.json
+(rewrite /api/* -> /api/index). Ver seção 0.1. A aplicação continua rodando localmente com
+"npm start" (server.js); o adaptador é usado apenas na Vercel.
 
 Não existiam: controllers/services/models separados, middlewares, autenticação, autorização,
 migrations, seeders, testes, build. Não há relacionamentos entre tabelas: o domínio inteiro é
@@ -81,6 +160,9 @@ Regras de negócio já presentes no código original e preservadas:
 12  BAIXA      package.json sem script "start" (README diz "npm start"); porta lida de
                 process.env.PORT antes de o dotenv ser carregado no server.js.
 13  BAIXA      Sem .gitignore: .env e node_modules/ estão versionados no git do projeto.
+               [ATUALIZADO] Em 3a1cc26 não havia .gitignore. O arquivo criado depois se chama
+               ".gitgnore" e não surte efeito (seção 0.3). node_modules/ não está rastreado no
+               git atual; .env foi rastreado por 9 minutos e continua no histórico (seção 0.2).
 14  BAIXA      Imports mortos em script_db.js (require('node:console')) e contarBaralho importada
                 no server.js e nunca usada.
 
@@ -127,6 +209,13 @@ CRIADOS (7)
   test/validacao.test.js 11 testes unitários de validação.
   (o par de TXT ENTREGA/PROMPT.txt e ENTREGA/ALTERACOES_REALIZADAS.txt é só documentação e
    não deve ser copiado para o projeto)
+
+[NOVO] CRIADOS DEPOIS DO 3a1cc26 (3)
+  api/index.js           Adaptador serverless da Vercel (4 linhas; ver seção 0.1).
+  vercel.json            Rewrite de /api/(.*) para /api/index (3 linhas).
+  .gitgnore              Ignora .env e node_modules/, MAS com nome errado (deveria ser .gitignore).
+
+[ATUALIZADO] REMOVIDO DO RELATÓRIO: a seção "0. LEIA PRIMEIRO" (commit 916b6e9).
 
 NÃO ALTERADOS (não enviados): .env, index.html, style.css, exercicio.md, pikachu.png,
 charmander.png, pasta .git e node_modules.
@@ -208,6 +297,10 @@ pool a configurar, não existem conexões duplicadas/vazando e não há conexão
 shutdown. Justificativa para manter essa tecnologia em vez de trocar por "pg": é a escolha do
 projeto, funciona sem dependências extras e suporta transações por lote.
 
+[NOVO] Na Vercel o .env não existe: cadastrar DATABASE_URL (e, se desejar, PORT não é necessária)
+em Project Settings > Environment Variables. O valor nunca deve ser colocado no código, no
+vercel.json nem em arquivos versionados.
+
 O dotenv é carregado com override desligado (padrão): variáveis já definidas no ambiente do
 sistema nunca são sobrescritas pelo arquivo .env.
 
@@ -276,6 +369,11 @@ dados; validacao.js = validação.)
   PUT/PATCH /api/baralho/:id atualiza treinador e/ou poder                    -> 200 | 400 | 404
   DELETE /api/baralho/:id   remove                                            -> 200 | 404
 
+[NOVO] Na Vercel todas as rotas /api/* passam por api/index.js (rewrite em vercel.json) e caem no
+mesmo roteador de server.js. As rotas estáticas (/, /style.css, /script.js) continuam servidas pelo
+server.js apenas no uso local; na Vercel, a entrega dos arquivos estáticos depende da
+configuração do projeto e NÃO foi verificada.
+
 Mudanças de comportamento a observar: o POST agora responde 201 (antes 200) com o registro
 completo, inclusive o "id"; falhas de banco agora respondem 503/500 (antes a API devolvia lista
 vazia silenciosamente).
@@ -340,7 +438,12 @@ D) Partida sem credenciais (projeto como recebido, .env vazio): "npm start" sobe
 
 E) Verificação de sintaxe (node --check) de todos os .js.
 
+F) [NOVO] Reexecução em 2026-11-30 sobre o commit 7e03aca: npm test -> 33/33 aprovados; handler
+   api/index.js carregado isoladamente responde 503 controlado sem DATABASE_URL (seção 0.4).
+
 NÃO executado / limitações dos testes:
+  - [NOVO] Não existe teste automatizado para api/index.js nem para o rewrite do vercel.json.
+  - [NOVO] Nenhum deploy na Vercel foi executado.
   - NÃO houve teste contra o seu banco Neon real (ver Aviso 2). O servidor de teste do protocolo
     foi escrito por mim a partir do driver oficial; uma diferença de comportamento do serviço
     real que não esteja no código do driver não seria detectada.
@@ -353,9 +456,11 @@ NÃO executado / limitações dos testes:
 12. PROBLEMAS NÃO RESOLVIDOS, PENDÊNCIAS E LIMITAÇÕES
 ----------------------------------------------------------------------------------------------
 
- 1. Credenciais/variáveis: ver Aviso 1. Se o nome da variável no seu .env não for DATABASE_URL, é
-    necessário ajustar.
- 2. Teste real pendente no Neon: ver Aviso 2.
+ 1. [ATUALIZADO] O .env deixou de estar vazio e usa o nome DATABASE_URL (confirmado pelo commit
+    0d48685), que é a variável que o código lê. Nenhum ajuste de nome é necessário.
+ 2. Teste real pendente no Neon: o código foi testado contra PostgreSQL real e PGlite atrás de um
+    servidor que imita o protocolo HTTP do Neon (escrito a partir do driver oficial), nunca
+    contra o serviço real. Primeiro passo na sua máquina: "npm run migrate" e abrir /api/saude.
  3. Estrutura atual da sua tabela baralho desconhecida: o "npm run migrate" a confere e informa
     qualquer divergência.
  4. SEM autenticação/autorização (inexistentes no projeto original). Qualquer pessoa que alcance
@@ -363,12 +468,11 @@ NÃO executado / limitações dos testes:
  5. O servidor valida formato, mas NÃO confirma na PokéAPI que o Pokémon existe (isso continua
     sendo feito apenas pelo navegador). Um cliente que chame a API diretamente pode gravar um nome
     que não exista na PokéAPI.
- 6. Segurança do git: o projeto não tinha .gitignore e o .env e a pasta node_modules/ estão
-    RASTREADOS no git. Foi criado o .gitignore, mas ele não "desrastreia" arquivos já rastreados.
-    Antes de colocar suas credenciais e fazer commit, execute no projeto:
-        git rm --cached .env
-        git rm -r --cached node_modules
-    (O .env versionado no histórico está vazio, então nada vazou até agora.)
+ 6. [ATUALIZADO - CRÍTICO] Segurança do git: a credencial do banco foi enviada ao repositório no
+    commit 0d48685 e permanece no histórico (seção 0.2). Rotacionar a senha do banco e atualizar a
+    DATABASE_URL local e na Vercel. Além disso, renomear .gitgnore para .gitignore (seção 0.3).
+    Os comandos "git rm --cached" do relatório anterior não são mais necessários: .env já foi
+    removido do índice e node_modules/ não está rastreado.
  7. Registros que já existam na sua tabela terão "tipos" vazio (card cinza) - ver seção 8.
  8. O limite de 12 é aplicado pela aplicação (transação + lock), não por restrição no banco: quem
     inserir direto no banco por fora da aplicação pode ultrapassá-lo.
@@ -377,7 +481,13 @@ NÃO executado / limitações dos testes:
     dadosPokemon.base_experience antes de checar se dadosPokemon é nulo; como quem chama já
     garante que não é nulo, não afeta o funcionamento.
 11. exercicio.md está vazio e foi ignorado.
-12. O ZIP trouxe a pasta .git e node_modules; nenhum dos dois foi alterado por mim.
+12. [NOVO] Vercel: rewrite e adaptador não validados em produção; arquivos estáticos na Vercel
+    não verificados; API continua sem autenticação, agora potencialmente exposta na internet
+    (item 4 passa a ser mais urgente).
+13. [NOVO] Em api/index.js o servidor é criado ao carregar o módulo e reaproveitado entre
+    invocações; é seguro porque a camada de dados é sem estado, mas o servidor registra o log de
+    erro de cada falha de banco em cada invocação (comportamento esperado).
+14. O ZIP trouxe a pasta .git e node_modules; nenhum dos dois foi alterado por mim.
 
 
 ----------------------------------------------------------------------------------------------
@@ -417,7 +527,14 @@ NÃO executado / limitações dos testes:
  6. Abra http://localhost:3002 (ou a porta definida em PORT) e confira http://localhost:3002/api/saude
  7. Testes automatizados (não usam o seu banco):
         npm test
- 8. Faça os comandos do item 6 da seção 12 (git rm --cached ...) antes do primeiro commit.
+ 8. [NOVO] Implantação na Vercel:
+    a) Em Project Settings > Environment Variables, cadastrar DATABASE_URL (valor NOVO, após a
+       rotação) para os ambientes necessários;
+    b) fazer o deploy e abrir https://<seu-projeto>.vercel.app/api/saude: esperado
+       {"banco":"ok", "total":n, "limite":12};
+    c) se retornar 404, conferir se o rewrite do vercel.json chegou ao api/index.js; se retornar
+       503, conferir a variável de ambiente e rodar "npm run migrate" localmente apontando para o
+       mesmo banco.
 
 ==============================================================================================
 FIM DO RELATÓRIO
