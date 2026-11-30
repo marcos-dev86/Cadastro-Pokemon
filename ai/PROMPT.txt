@@ -1,228 +1,301 @@
-PROMPT DE EXECUÇÃO - PROJETO "CADASTRO POKEMON" (Node.js + PostgreSQL/Neon + Vercel)
-Versão atualizada em 2026-11-30 (cobre tudo o que foi feito até o commit 7e03aca)
+PROMPT - INTEGRAÇÃO COMPLETA COM BANCO DE DADOS E DEPLOY NA VERCEL
+PROJETO "CADASTRO POKEMON" (Node.js + PostgreSQL no Neon)
 
 Repositório: https://github.com/marcos-dev86/Cadastro-Pokemon
-Base de partida desta versão: commit 3a1cc26 ("feat: conecção com o banco( postgreeSQL )").
-Estado a considerar ao trabalhar: HEAD do branch principal (commit 7e03aca).
 
-Você deve trabalhar DIRETAMENTE no código existente, executar os testes e entregar somente os
-arquivos criados ou modificados. Não quero apenas análise ou sugestões.
-
-==============================================================================================
-0. CONTEXTO REAL DO PROJETO (não presuma nada além disto; confirme lendo o código)
-==============================================================================================
-
-Aplicação pequena, sem framework, Node.js CommonJS (testado no Node 22), arquivos "flat" na raiz.
-
-  index.html, style.css, script.js   Front-end estático (formulário e cards do baralho).
-                                     script.js consulta a PokéAPI no navegador e chama /api/baralho.
-  server.js                          Servidor HTTP nativo (módulo http): rotas da API, estáticos,
-                                     validação de entrada, mapeamento de erros para status HTTP.
-                                     Exporta criarServidor(); só chama listen() quando executado
-                                     diretamente (require.main === module).
-  script_db.js                       Camada de dados. Neon (PostgreSQL) acessado por HTTP com fetch,
-                                     sem driver nem ORM, consultas parametrizadas ($1, $2...).
-  validacao.js                       Validação das entradas da API.
-  schema.sql, migrate.js             Estrutura da tabela "baralho" e migração idempotente.
-  api/index.js                       Adaptador serverless da Vercel: reaproveita criarServidor() e
-                                     exporta (req, res) => servidor.emit('request', req, res).
-  vercel.json                        Rewrite de /api/(.*) para /api/index.
-  test/                              33 testes (node:test): validacao, migrate, api + neon-shim.js
-                                     (servidor local que imita o endpoint HTTP do Neon, usa PGlite).
-  ai/PROMPT.txt, ai/ALTERACOES_REALIZADAS.txt   Documentação do trabalho (estes dois arquivos).
-
-Tecnologias fixas (não trocar sem justificativa técnica escrita): Node.js CommonJS, dotenv,
-Neon via HTTP, PGlite (somente em testes), Vercel como destino de deploy.
-
-Domínio: uma única entidade (Pokémon do baralho), sem relacionamentos.
-  Tabela baralho: id (identity, PK), nome VARCHAR(50), combatPower INT (>= 100), img TEXT,
-  treinador VARCHAR(50), tipos TEXT (lista separada por vírgula); índice único em lower(nome).
-  Regras de negócio: nome 3 a 50 caracteres; poder inteiro >= 100; nome sem repetição (sem
-  diferenciar maiúsculas); no máximo 12 Pokémon (LIMITE_BARALHO); maior poder = campeão.
-
-API:
-  GET /api/saude | GET, POST /api/baralho | GET, PUT, PATCH, DELETE /api/baralho/:id
-  Status esperados: 200/201, 400, 404, 405, 409, 413, 503 (banco indisponível), 500.
-
-Variáveis de ambiente (somente NOMES): DATABASE_URL (obrigatória), PORT (opcional, padrão 3002),
-NEON_HTTP_ENDPOINT (opcional, só para testes/proxy local).
+Quero que você trabalhe DIRETAMENTE no código deste projeto: analise, corrija, implemente, teste
+e entregue somente os arquivos criados ou modificados. Não quero apenas análise nem sugestões.
+Se algo não puder ser comprovado por falta de acesso (banco real, conta da Vercel, internet,
+PokéAPI), escreva exatamente "NÃO VERIFICADO" e explique o motivo. Nunca simule um teste que
+deu certo.
 
 ==============================================================================================
-1. OBJETIVO DESTA EXECUÇÃO
+1. O QUE É O PROJETO
 ==============================================================================================
 
-Manter e evoluir a integração Node.js <-> PostgreSQL (Neon) já implementada, de forma que:
+Aplicação de baralho de Pokémon: o usuário cadastra um Pokémon (nome, treinador, poder de
+combate), o navegador valida o nome na PokéAPI (tipos, imagem, poder base) e o Pokémon entra num
+baralho de no máximo 12 cartas. O de maior poder é o campeão (coroa).
 
-  a) o baralho seja lido, criado, atualizado e removido no banco real, sem mocks nem fallbacks
-     silenciosos, tanto no uso local (npm start) quanto na Vercel (api/index.js);
-  b) todas as alterações feitas DEPOIS do commit 3a1cc26 estejam analisadas, validadas e
-     corrigidas quando houver erro;
-  c) nenhuma credencial fique exposta no código, nos logs, na documentação ou no git.
+Stack (não trocar sem justificativa técnica por escrito e sem minha aprovação):
+  - Node.js CommonJS, sem framework, servidor HTTP nativo (módulo http).
+  - dotenv para variáveis de ambiente.
+  - PostgreSQL no Neon, acessado por HTTP com fetch (sem driver e sem ORM).
+  - Front-end estático: index.html, style.css, script.js.
+  - Destino de deploy: Vercel (função serverless em api/index.js).
+  - Testes: node:test; PGlite permitido APENAS como dependência de desenvolvimento.
 
-Tarefas obrigatórias, nesta ordem:
-
-  1. ANALISAR primeiro, sem modificar nada:
-     - git log --stat 3a1cc26..HEAD e git diff 3a1cc26 HEAD, commit por commit;
-     - leitura de server.js, script_db.js, validacao.js, migrate.js, schema.sql, script.js,
-       api/index.js, vercel.json, package.json, .gitgnore/.gitignore e test/*;
-     - o que cada commit alterou, o efeito líquido e se algo ficou incoerente com o restante.
-  2. VERIFICAR especificamente, com evidência (comando e saída resumida) para cada item:
-     a) existe algum segredo (usuário, senha, host de banco, token) em QUALQUER commit do
-        histórico? Procure no histórico inteiro (git log -p --all), não só na versão atual.
-        Se existir, NÃO reproduza o valor em nenhum lugar: informe apenas o commit e o arquivo
-        e instrua a rotação da credencial;
-     b) o arquivo de ignore tem o nome correto (.gitignore)? Confirme com git check-ignore -v
-        .env node_modules e com git status após npm install;
-     c) api/index.js funciona quando carregado como a Vercel faz: exporta função, não chama
-        listen(), responde 503 controlado sem DATABASE_URL e não derruba o processo;
-     d) o rewrite do vercel.json preserva o caminho /api/... recebido pelo roteador do server.js
-        (se não puder ser comprovado localmente, declare como NÃO verificado);
-     e) na Vercel, onde ficam os arquivos estáticos (index.html, style.css, script.js) e se os
-        arquivos de código-fonte (server.js, script_db.js, schema.sql, test/) ficam acessíveis
-        publicamente; se necessário, proponha o ajuste mínimo (ex.: configuração no
-        vercel.json), sem quebrar o uso local;
-     f) script.js usa caminhos relativos para a API (funciona local e na Vercel).
-  3. CORRIGIR apenas o que for realmente defeito comprovado, com a menor alteração possível
-     (exemplo já conhecido: renomear .gitgnore para .gitignore).
-  4. TESTAR (seção 5) e DOCUMENTAR (seção 7).
-
-Se algo não puder ser comprovado por falta de acesso (Neon real, conta Vercel, internet,
-PokéAPI), escreva exatamente "NÃO VERIFICADO" e o motivo. Nunca simule resultado positivo.
+Arquivos que você deve ler antes de qualquer alteração:
+  server.js, script_db.js, script.js, index.html, style.css, schema.sql, package.json,
+  package-lock.json, README.md, .env (somente os NOMES das variáveis), exercicio.md, e a pasta
+  api/ e o vercel.json, se existirem.
 
 ==============================================================================================
-2. ATENÇÃO ESPECIAL AO .ENV E ÀS CREDENCIAIS
+2. ETAPA 1 - ANÁLISE (NÃO MODIFIQUE NADA ANTES DE TERMINAR)
 ==============================================================================================
 
-IMPORTANTE: O .env atual pertence a mim e contém credenciais reais e atualizadas.
+Levante e registre:
+  a) como cada arquivo funciona e como se comunicam (front-end -> API -> camada de dados);
+  b) quais funções são importadas e não existem, quais exports estão faltando e quais erros de
+     execução ocorrem ao importar cada módulo (rode node --check e carregue cada módulo);
+  c) onde existem try/catch que engolem erro, funções falsas (mock) ou retornos [] / null que
+     escondem falhas;
+  d) se schema.sql é SQL válido e se tem todas as colunas que o front-end usa (nome, poder,
+     imagem, treinador, tipos);
+  e) se o front-end realmente grava no servidor ou só guarda dados na memória do navegador;
+  f) trechos vulneráveis: innerHTML sem escape, onclick inline com dados do usuário, SQL com
+     concatenação, corpo de requisição sem limite de tamanho, streams sem tratamento de erro;
+  g) onde as variáveis de ambiente são lidas e se isso acontece antes de o dotenv ser carregado;
+  h) o conteúdo do repositório: git log, git ls-files, o que está rastreado (.env,
+     node_modules, arquivos temporários) e se existe arquivo de ignore com o nome correto
+     (.gitignore).
 
-  - Não leia o valor para repeti-lo em qualquer saída; trabalhe só com os NOMES das variáveis.
-  - Não sobrescreva, não recrie, não "corrija" nem apague o meu .env.
-  - Não crie .env com valores fictícios dentro do projeto entregue. Para testes, use valores
-    fictícios definidos dentro do próprio teste, apontando só para 127.0.0.1.
-  - Não grave senha, usuário, host ou string de conexão em código, vercel.json, README, logs,
-    mensagens de erro ao cliente, relatórios ou nesta documentação.
-  - Se encontrar uma credencial no histórico do git, trate-a como COMPROMETIDA: reporte o
-    commit/arquivo (sem o valor), recomende rotacionar a senha no provedor do banco e atualizar
-    a DATABASE_URL local e na Vercel. Reescrever histórico (git filter-repo/BFG) é recomendação
-    opcional e nunca deve ser executada por você sem minha autorização.
-  - Se o código esperar um nome de variável diferente do que existe, ajuste o código para usar
-    o nome atual; nunca altere o valor.
-
-==============================================================================================
-3. REGRAS DE IMPLEMENTAÇÃO
-==============================================================================================
-
-  - Respeite a arquitetura flat existente. Crie arquivo ou abstração nova somente com
-    necessidade técnica real e justificada no relatório.
-  - Consultas sempre parametrizadas; nomes de coluna dinâmicos só a partir de lista fixa interna.
-  - Limite de 12 e unicidade do nome continuam garantidos de forma atômica (transação +
-    advisory lock + índice único). Não enfraquecer.
-  - Erros de banco nunca viram [] ou null; o cliente recebe mensagem genérica (sem host, usuário
-    ou senha) e o detalhe técnico vai só para o log do servidor, já com credenciais mascaradas.
-  - Mantenha compatibilidade com: npm start, npm run migrate, npm test e o deploy na Vercel.
-  - Não remova validações, funcionalidades nem testes existentes. Não troque Neon/HTTP por
-    "pg"/ORM sem justificativa técnica e minha aprovação.
-  - Nada destrutivo: sem DROP, TRUNCATE, DELETE em massa ou migration que perca dados, a menos
-    que eu autorize. Qualquer risco de perda de dados deve ser descrito antes de executar.
-  - Não exigir autenticação nova sem pedido, mas registre que a API não tem autenticação e que
-    na Vercel ela passa a ficar acessível pela internet.
+Entregue essa análise no relatório (seção "Problemas identificados") com gravidade de cada item.
 
 ==============================================================================================
-4. DEPLOY NA VERCEL (escopo específico)
+3. ETAPA 2 - INTEGRAÇÃO COMPLETA COM O BANCO (REQUISITOS ESPECÍFICOS)
 ==============================================================================================
 
-  - DATABASE_URL deve ser cadastrada em Project Settings > Environment Variables; o .env não é
-    enviado pela Vercel. Documente isso (apenas o nome da variável).
-  - Não crie nem altere variáveis de ambiente da minha conta; apenas instrua.
-  - Qualquer mudança em vercel.json ou api/index.js deve ser mínima, testável localmente e
-    explicada (o que muda, por que, como reverter).
-  - Descreva como validar após o deploy: abrir /api/saude e esperar {"banco":"ok", ...}.
+3.1 Camada de dados (script_db.js)
+  - Ler DATABASE_URL (e, opcionalmente, NEON_HTTP_ENDPOINT, só para testes/proxy local) a cada
+    uso; validar formato (protocolo postgres/postgresql, host, usuário, banco) sem nunca
+    imprimir o valor.
+  - Enviar as consultas ao endpoint HTTP do Neon (https://<host>/sql) com o cabeçalho
+    Neon-Connection-String, e usar transações em lote para operações atômicas. Timeout de 20 s.
+  - Converter os tipos retornados (inteiros, booleanos) pelo OID do Postgres.
+  - Classificar os erros em ErroBanco com "tipo" e SQLSTATE: CONFIG, CONEXAO, ESTRUTURA,
+    CONSULTA, NAO_ENCONTRADO, DUPLICADO, LIMITE (23505 -> DUPLICADO; 42P01/42703 -> ESTRUTURA;
+    classes 08, 28 e 57 -> CONEXAO).
+  - Mascarar a string de conexão e a senha em qualquer texto de erro vindo do banco.
+  - Funções exportadas: listarBaralho, contarBaralho, buscarPokemonBaralho,
+    salvarPokemonBaralho, atualizarPokemonBaralho, removerPokemonBaralho, verificarBanco.
+  - Todas as consultas com parâmetros $1, $2... (nenhuma concatenação de valor). Em UPDATE, os
+    nomes de coluna devem vir de uma lista fixa interna, nunca do cliente.
+  - Inclusão em UMA transação: (1) pg_advisory_xact_lock; (2) INSERT condicionado a
+    "total < 12" e "nome ainda não existe (ignorando maiúsculas)"; (3) consulta de diagnóstico
+    para informar se a recusa foi por LIMITE ou por DUPLICADO.
+  - Nunca devolver [] ou null para esconder falha; o erro deve subir classificado.
+  - Sem pool a configurar (acesso HTTP é sem estado); documentar essa decisão.
+
+3.2 Estrutura do banco (schema.sql e migrate.js)
+  Tabela baralho:
+    id           INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
+    nome         VARCHAR(50) NOT NULL
+    combatPower  INT NOT NULL CHECK (combatPower >= 100)   (no Postgres: combatpower)
+    img          TEXT NOT NULL
+    treinador    VARCHAR(50) NOT NULL                      (vazio quando não informado)
+    tipos        TEXT NOT NULL DEFAULT ''                  (lista separada por vírgula)
+    índice único baralho_nome_unico em lower(nome)
+  - schema.sql somente com instruções idempotentes e NÃO destrutivas: CREATE TABLE IF NOT EXISTS,
+    ALTER TABLE ... ADD COLUMN IF NOT EXISTS, CREATE UNIQUE INDEX IF NOT EXISTS. Proibido DROP,
+    TRUNCATE e DELETE em massa.
+  - migrate.js (npm run migrate): executa o schema.sql instrução por instrução, informa cada
+    uma, para no primeiro erro e depois confere a estrutura REAL da tabela (tipos das colunas,
+    id com valor automático, colunas extras NOT NULL sem padrão), listando divergências sem
+    alterar nada além do schema.sql. Não roda automaticamente ao iniciar o servidor.
+  - Documentar riscos antes de qualquer execução: registros antigos ficam com tipos vazio;
+    nomes duplicados existentes fazem o índice único falhar (nada deve ser apagado); o CHECK não
+    é adicionado retroativamente a tabelas antigas.
+
+3.3 Validação (validacao.js)
+  - nome: 3 a 50 caracteres; letras, números, espaço e . ' ’ : -
+  - treinador: opcional, até 50 caracteres, sem caracteres de controle
+  - poder: inteiro entre 100 e 2.147.483.647 (limite da coluna INT); decimal é recusado
+  - tipos: até 3 nomes em minúsculas
+  - imagem: URL http(s) opcional, até 500 caracteres
+  - id: inteiro positivo
+  - atualização: somente treinador e poder são editáveis (qualquer outro campo é ignorado)
+  - exportar ErroValidacao, validarId, validarNovoPokemon, validarAtualizacao.
+
+3.4 API (server.js)
+  Rotas e status:
+    GET    /api/saude          200 {banco:"ok", total, limite} | 503
+    GET    /api/baralho        200 lista ordenada por poder desc, nome, id
+    POST   /api/baralho        201 registro completo com id | 400 | 409 (duplicado ou limite)
+    GET    /api/baralho/:id    200 | 400 | 404
+    PUT e PATCH /api/baralho/:id   200 | 400 | 404
+    DELETE /api/baralho/:id    200 | 404
+    método inválido 405; corpo maior que 100 KB 413; falha de banco 503; demais erros 500.
+  - Mapear banco -> API: combatPower -> "poder", img -> "imagem", tipos -> lista de strings.
+  - Mensagens ao cliente nunca contêm host, usuário, senha ou string de conexão; o detalhe técnico
+    vai só para o log do servidor, já mascarado.
+  - Carregar o dotenv no início do arquivo (para a PORT respeitar o .env; padrão 3002).
+  - Tratar erro de leitura dos arquivos estáticos; enviar X-Content-Type-Options: nosniff e
+    Cache-Control: no-store nas respostas da API.
+  - Na partida, executar um diagnóstico explícito do banco e registrar "Conexão OK (n/12)" ou a
+    causa; sem banco, o servidor continua de pé servindo a página e a API responde 503.
+  - Encerramento limpo (SIGINT/SIGTERM).
+  - Exportar criarServidor() e só chamar listen() quando o arquivo for executado diretamente
+    (require.main === module), para permitir testes e uso na Vercel.
+
+3.5 Front-end (script.js; HTML e CSS não devem mudar de aparência)
+  - Ao abrir a página, carregar o baralho de GET /api/baralho.
+  - Cadastro: manter as validações e a consulta à PokéAPI; gravar por POST /api/baralho e só
+    mostrar o card depois que o banco confirmar. Erros do servidor (duplicado, limite, banco
+    fora do ar) aparecem no campo de feedback. Botão de enviar desabilitado durante a gravação.
+  - Remoção: botão "x" chama DELETE /api/baralho/:id e só então remove o card.
+  - Segurança: função escaparHTML em todo texto vindo do banco; trocar onclick inline por
+    addEventListener; identificar o card por id (não por nome).
+  - Usar o sprite padrão como alternativa se faltar a "official-artwork".
+  - Usar caminhos relativos para a API (funciona local e na Vercel).
+
+3.6 Scripts e documentação do projeto
+  - package.json: scripts "start" (node server.js), "migrate" (node migrate.js) e "test".
+  - README.md: comandos, nomes das variáveis (sem valores), primeira execução e rotas da API.
 
 ==============================================================================================
-5. TESTES E CRITÉRIOS DE ACEITE
+4. ETAPA 3 - DEPLOY NA VERCEL
 ==============================================================================================
 
-Execute e informe a saída resumida de cada comando:
+  - Criar api/index.js: importa criarServidor() de ../server.js, cria UMA instância do servidor
+    e exporta (req, res) => servidor.emit('request', req, res). Não alterar o comportamento do
+    server.js para isso.
+  - Criar vercel.json com um rewrite que envie /api/(.*) para /api/index.
+  - Verificar se o caminho /api/... chega ao roteador do server.js com a URL original; se não
+    puder comprovar localmente, marcar como NÃO VERIFICADO.
+  - Verificar onde os arquivos estáticos (index.html, style.css, script.js) ficam na Vercel e se
+    arquivos de código (server.js, script_db.js, schema.sql, test/) ficariam públicos; se
+    houver risco, propor o ajuste mínimo sem quebrar o "npm start".
+  - Na Vercel o .env não é enviado: documentar que DATABASE_URL deve ser cadastrada em Project
+    Settings > Environment Variables (somente o nome da variável). Não crie nem altere
+    variáveis da minha conta.
+  - Documentar como validar o deploy: abrir /api/saude e esperar {"banco":"ok", ...}.
 
-  1. npm install
-  2. npm test            Critério: todos os testes aprovados (estado atual: 33/33). Se criar
-                         código novo, crie testes para ele; se não houver como testar
-                         (ex.: rewrite da Vercel), declare a lacuna.
-  3. node --check em todos os .js.
-  4. Teste de fumaça do api/index.js carregado como a Vercel faz (sem DATABASE_URL):
-     GET /api/saude e GET /api/baralho devem responder 503 controlado, sem queda do processo.
-  5. Com banco local de teste (PGlite ou PostgreSQL local, nunca o meu banco real): CRUD
-     completo, duplicado (409), limite de 12 (409), entrada inválida (400), SQL injection tratada
-     como texto, corpo grande (413), concorrência sem ultrapassar o limite, falha de banco (503)
-     sem vazar credenciais.
-  6. npm run migrate só pode ser executado contra o meu banco real se eu autorizar; caso
-     contrário, teste em banco local descartável e informe que o real não foi tocado.
-  7. git status e git check-ignore -v .env node_modules ao final, comprovando que .env e
-     node_modules/ ficam ignorados e que nenhum segredo está nos arquivos entregues
-     (ex.: busca por "postgres://" e "postgresql://" apenas com placeholders).
+==============================================================================================
+5. ATENÇÃO ESPECIAL: .ENV, CREDENCIAIS E GIT
+==============================================================================================
+
+IMPORTANTE: IGNORE COMPLETAMENTE A CONFIGURAÇÃO ANTIGA DO BANCO. Já substituí as credenciais.
+
+  - Não use valores antigos, não tente recuperá-los e não sobrescreva, apague ou recrie meu .env.
+  - Trabalhe apenas com os NOMES das variáveis: DATABASE_URL (obrigatória), PORT (opcional),
+    NEON_HTTP_ENDPOINT (opcional, só testes). Se o código esperar outro nome, ajuste o código,
+    nunca o valor.
+  - Não coloque senha, usuário, host ou string de conexão em código, vercel.json, README,
+    logs, mensagens de erro ao cliente, relatórios ou testes (use valores FICTÍCIOS definidos
+    dentro do próprio teste, apontando só para 127.0.0.1). Não crie .env na entrega.
+  - Higiene do git: garantir um arquivo chamado exatamente .gitignore contendo .env e
+    node_modules/. Conferir com git check-ignore -v .env node_modules e com git status após
+    npm install. Se .env ou node_modules estiverem rastreados, orientar git rm --cached.
+  - Procurar segredos em TODO o histórico do git (git log -p --all), não só na versão atual.
+    Se achar algum, NÃO reproduza o valor: informe apenas commit e arquivo, trate a credencial
+    como comprometida e instrua a rotação da senha no provedor do banco e a atualização da
+    DATABASE_URL local e na Vercel. Reescrever o histórico só com minha autorização.
+
+==============================================================================================
+6. SEGURANÇA E INTEGRIDADE
+==============================================================================================
+
+  - Nada destrutivo sem minha autorização: sem DROP, TRUNCATE, DELETE em massa ou migration que
+    perca dados. Descreva qualquer risco de perda de dados antes de executar.
+  - Preservar todas as funcionalidades e validações existentes e a aparência do front-end.
+  - Respeitar a arquitetura flat existente; só criar arquivo novo com necessidade técnica real
+    (por exemplo validacao.js, migrate.js, api/index.js, vercel.json, testes).
+  - Não remover funcionalidades para facilitar a integração; não deixar funções simuladas onde
+    deveria haver banco real.
+  - O projeto não tem autenticação: não inventar uma sem pedido, mas registrar claramente que
+    a API fica aberta e que, na Vercel, ficará acessível pela internet.
+  - O servidor não confirma na PokéAPI que o Pokémon existe (isso é feito pelo navegador);
+    registrar como limitação.
+
+==============================================================================================
+7. TESTES E CRITÉRIOS DE ACEITE
+==============================================================================================
+
+Criar testes em test/ (node:test) e executar tudo. Cobertura mínima:
+
+  A) Validação (unitários): cada regra da seção 3.3, com valores válidos e inválidos nos limites.
+  B) Migração: banco vazio; repetição segura; tabela antiga sem a coluna tipos (coluna
+     adicionada, dados preservados); nomes duplicados (falha avisando, nada apagado); tabela
+     incompatível (reprovada sem alterar dados); ausência de DATABASE_URL.
+  C) API ponta a ponta (HTTP -> banco): criação conferida direto na tabela; tipos múltiplos;
+     duplicado com caixa diferente (409); 9 ou mais entradas inválidas (400, nada gravado);
+     SQL injection tratada como texto e tabela preservada; listagem e ordenação; leitura por id
+     (200/404/400); atualização (ignorando mudança de nome); exclusão e 404 ao repetir; limite de
+     12 e liberação de vaga; concorrência sem ultrapassar 12; rollback de transação; falhas de
+     banco (HTTP 500, autenticação 28P01, tabela inexistente 42P01, servidor fora do ar,
+     DATABASE_URL vazia, inválida ou de outro protocolo) sempre 503/500 sem vazar detalhes;
+     credenciais só no cabeçalho e ausentes de respostas e logs; rotas e métodos inválidos;
+     estáticos; corpo grande (413).
+  D) Servidor de teste local que imita o endpoint HTTP do Neon (test/neon-shim.js), escrito a
+     partir do código do driver oficial; os testes só podem falar com 127.0.0.1 e nunca tocam
+     meu banco real.
+  E) Teste de fumaça do api/index.js carregado como a Vercel faz, sem DATABASE_URL: exporta
+     função e GET /api/saude e GET /api/baralho respondem 503 controlado, sem derrubar o
+     processo.
+  F) Concorrência contra um PostgreSQL real local, se disponível: dezenas de inclusões
+     simultâneas (nomes distintos e o mesmo nome com caixa alternada) nunca ultrapassam 12 nem
+     duplicam; se possível, repetir sem o advisory lock como experimento de controle.
+  G) Navegador real (se disponível), com a PokéAPI simulada: carregar registro pré-existente,
+     cadastrar, persistir após F5, campeão com coroa vindo do banco, duplicado barrado, HTML
+     malicioso exibido como texto sem executar script, remoção persistente, banco fora do ar
+     mostra erro e não cria card.
+  H) Partida sem credenciais: npm start sobe, página abre (200), API responde 503 e o log
+     explica a causa; npm run migrate falha com mensagem clara.
+  I) node --check em todos os .js.
+
+Comandos que devem ser executados e ter a saída resumida no relatório:
+  npm install  |  npm test  |  node --check  |  npm start (sem credenciais)  |
+  git status  |  git check-ignore -v .env node_modules
+
+Não rodar npm run migrate nem qualquer teste contra o meu banco real sem minha autorização;
+use banco local descartável e informe que o real não foi tocado.
 
 A tarefa NÃO está concluída se: algum teste falhar; houver segredo em qualquer arquivo
-entregue; o arquivo de ignore continuar com nome errado; ou a documentação divergir do que foi
-realmente implementado.
+entregue; o arquivo de ignore estiver com nome errado; ou a documentação divergir do que foi
+implementado.
 
 ==============================================================================================
-6. ENTREGA DOS ARQUIVOS
+8. ENTREGA
 ==============================================================================================
 
-ESTA ETAPA É OBRIGATÓRIA. Entregue SOMENTE arquivos criados ou modificados nesta execução, em
-uma pasta ENTREGA/ que preserve os caminhos do projeto:
+Entregue SOMENTE os arquivos criados ou modificados, em uma pasta ENTREGA/ que preserve os
+caminhos originais do projeto. Os dois TXT obrigatórios ficam em ENTREGA/ai/.
 
   ENTREGA/
   ├── ai/
   │   ├── PROMPT.txt
   │   └── ALTERACOES_REALIZADAS.txt
-  └── (demais arquivos novos/alterados, com o caminho original)
+  └── (demais arquivos novos ou alterados, com o caminho original)
 
-Regras:
   - Não envie o projeto inteiro, node_modules, dist, caches, .git, .env nem arquivos intactos.
-  - Os nomes dos dois TXT são exatamente PROMPT.txt e ALTERACOES_REALIZADAS.txt e ficam na
-    pasta ai/ do repositório (como já estão versionados).
-  - Se for possível, entregue também a pasta compactada em ZIP.
-  - Não faça push, commit nem altere o repositório remoto; eu faço isso.
+  - Se possível, entregue também a pasta em ZIP.
+  - Não faça push nem commit; eu faço isso.
+
+8.1 ai/PROMPT.txt
+  Contém este prompt completo.
+
+8.2 ai/ALTERACOES_REALIZADAS.txt
+  Relatório técnico detalhado, sem senhas, tokens, hosts de banco ou strings de conexão, com:
+   0. Linha do tempo do repositório (commits, data, efeito) e verificações de histórico
+   1. Resumo geral (estado inicial x estado final)
+   2. Arquitetura encontrada (incluindo a camada de deploy da Vercel)
+   3. Problemas identificados, com gravidade
+   4. Alterações realizadas
+   5. Arquivos criados e modificados, com caminho e o que cada um faz
+   6. Configuração da conexão (somente nomes de variáveis)
+   7. Tabelas, relacionamentos e regras de integridade
+   8. Migrations e riscos estruturais
+   9. Rotas, controllers e services integrados
+  10. Funcionalidades que passaram a usar dados reais
+  11. Testes executados e resultados, e o que NÃO foi testado
+  12. Problemas não resolvidos, pendências e limitações (incluindo segurança do git e ausência
+      de autenticação)
+  13. Decisões técnicas
+  14. Instruções para executar localmente e para implantar na Vercel
 
 ==============================================================================================
-7. CONTEÚDO OBRIGATÓRIO DE ai/ALTERACOES_REALIZADAS.txt
+9. CONFERÊNCIA FINAL (confirme cada item antes de encerrar)
 ==============================================================================================
 
-Atualize o relatório existente (não apague o histórico dele) mantendo as seções e marcando o
-que mudou com [ATUALIZADO] e [NOVO]:
-
-  0. Alterações posteriores ao commit 3a1cc26: tabela com cada commit (hash, data/hora, mensagem,
-     efeito), resultado líquido e verificações feitas.
-  1. Resumo geral.
-  2. Arquitetura encontrada (incluindo a camada de implantação da Vercel).
-  3. Problemas identificados, com gravidade.
-  4. Alterações realizadas.
-  5. Arquivos criados/modificados e o que cada um faz.
-  6. Configuração do banco (somente nomes de variáveis).
-  7. Tabelas, relacionamentos e regras de integridade.
-  8. Migrations e riscos estruturais.
-  9. Rotas e integrações (inclusive a rota via rewrite da Vercel).
-  10. Funcionalidades que usam dados reais.
-  11. Testes executados, resultados e o que NÃO foi testado.
-  12. Pendências e limitações (inclusive segurança do git e ausência de autenticação).
-  13. Decisões técnicas.
-  14. Instruções para executar localmente e para implantar na Vercel.
-
-Sem senhas, tokens, hosts de banco ou strings de conexão reais em nenhum ponto.
-
-==============================================================================================
-8. CONFERÊNCIA FINAL (marque cada item antes de encerrar)
-==============================================================================================
-
-  [ ] Todos os commits após 3a1cc26 foram analisados um a um.
-  [ ] Histórico do git verificado quanto a segredos; resultado reportado sem expor valores.
-  [ ] Nome do arquivo de ignore verificado/corrigido.
-  [ ] api/index.js e vercel.json verificados, com limites declarados.
-  [ ] Testes executados; saídas documentadas; lacunas declaradas como NÃO VERIFICADO.
-  [ ] Somente arquivos novos/alterados na pasta ENTREGA, com caminhos preservados.
-  [ ] Os dois TXT atualizados estão em ENTREGA/ai/.
-  [ ] A documentação corresponde exatamente ao que foi implementado.
+  [ ] Análise completa feita antes de qualquer alteração.
+  [ ] Banco, API, validação, migração e front-end integrados conforme as seções 3 e 4.
+  [ ] api/index.js e vercel.json criados e verificados (limites declarados).
+  [ ] .gitignore com o nome correto; histórico do git verificado quanto a segredos.
+  [ ] Nenhuma credencial em arquivo, log ou documentação.
+  [ ] Testes executados e documentados; lacunas marcadas como NÃO VERIFICADO.
+  [ ] Somente arquivos novos ou alterados na pasta ENTREGA, com caminhos preservados.
+  [ ] Os dois TXT estão em ENTREGA/ai/ e correspondem exatamente ao que foi implementado.
 
 NÃO QUERO APENAS INSTRUÇÕES. EXECUTE O TRABALHO DIRETAMENTE NO PROJETO E ENVIE EXCLUSIVAMENTE OS
 ARQUIVOS ALTERADOS, OS NOVOS NECESSÁRIOS E OS DOIS DOCUMENTOS TXT.
