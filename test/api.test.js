@@ -50,7 +50,9 @@ test.before(async () => {
     assert.equal(migracao.codigo, 0, migracao.saida)
 
     const { criarServidor } = require('../server.js')
-    servidor = criarServidor()
+    // Rate limit desligado aqui: esta suíte faz dezenas de requisições seguidas do mesmo IP.
+    // O rate limit tem a sua própria suíte (test/ratelimit.test.js).
+    servidor = criarServidor({ rateLimit: false })
     await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok))
     base = `http://127.0.0.1:${servidor.address().port}`
 })
