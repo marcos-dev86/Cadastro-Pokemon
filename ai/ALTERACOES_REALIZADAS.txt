@@ -2,8 +2,8 @@
 RELATÓRIO TÉCNICO - INTEGRAÇÃO COM BANCO DE DADOS - PROJETO "CADASTRO POKEMON"
 ==============================================================================================
 
-Atualização: 2026-11-30. Este relatório cobre o trabalho original (commit 3a1cc26, de 2026-11-18)
-e TODAS as alterações feitas depois dele, até o commit 7e03aca (2026-11-24). As seções
+Atualização: 2026-12-03. Este relatório cobre o trabalho original (commit 3a1cc26, de 2026-11-18)
+e TODAS as alterações feitas depois dele, até o commit acdb953 (2026-12-03). As seções
 originais foram mantidas e corrigidas onde ficaram desatualizadas; o que mudou está marcado
 com [ATUALIZADO] ou [NOVO]. Nenhuma senha, token ou valor de credencial aparece neste documento.
 Apenas NOMES de variáveis.
@@ -12,8 +12,13 @@ Apenas NOMES de variáveis.
 0. ALTERAÇÕES POSTERIORES AO COMMIT 3a1cc26 [NOVO]
 ----------------------------------------------------------------------------------------------
 
-Intervalo analisado: 3a1cc26..7e03aca (7 commits, todos de MarcosROS4). Resultado líquido
-entre os dois pontos: 4 arquivos (3 criados + 1 alterado), 9 linhas adicionadas, 29 removidas.
+Intervalo analisado: 3a1cc26..acdb953 (12 commits, todos de MarcosROS4). Resultado líquido
+entre os dois pontos: 6 arquivos (3 criados + 3 alterados: ai/ALTERACOES_REALIZADAS.txt,
+ai/PROMPT.txt e style.css), 636 linhas adicionadas, 291 removidas.
+  - 3a1cc26..7e03aca (7 commits): 4 arquivos (3 criados + 1 alterado), 9 linhas adicionadas,
+    29 removidas.
+  - 7e03aca..acdb953 (5 commits): .gitgnore renomeado para .gitignore, revisões dos dois TXT da
+    pasta ai/ e responsividade do style.css (linhas abaixo e seção 0.5).
 
  Commit   Data/hora (-03)   Mensagem original                          Efeito
  916b6e9  18/11 22:30       Update ALTERACOES_REALIZADAS.txt to        Removida do relatório a seção
@@ -33,6 +38,16 @@ entre os dois pontos: 4 arquivos (3 criados + 1 alterado), 9 linhas adicionadas,
  36579cc  24/11 20:39       Add rewrites configuration to vercel.json  Preencheu vercel.json.
  7e03aca  24/11 20:41       Add .env and node_modules to .gitignore    Criou o arquivo ".gitgnore"
                                                                        (nome com erro; ver 0.3).
+ 1a26637  30/11 12:04       Fix typo in .gitignore filename            Renomeou ".gitgnore" para
+                                                                       ".gitignore" (corrige 0.3).
+ 10c7dd6  30/11 12:04       Revise project prompt for database         Revisou ai/PROMPT.txt.
+                            integration
+ 320716c  30/11 12:07       Revise project prompt for database         Nova revisão de
+                            integration and deployment                 ai/PROMPT.txt.
+ fb90b56  30/11 12:08       Atualiza relatório técnico com             Atualizou este relatório
+                            alterações recentes                        (seções 0 a 14).
+ acdb953  03/12 17:27       Refactor and enhance CSS styles for        Media queries no style.css
+                            responsiveness                             (feitos com IA; seção 0.5).
 
 0.1 Implantação na Vercel (api/index.js + vercel.json)
   - api/index.js (4 linhas): importa criarServidor() de ../server.js, cria UMA instância do
@@ -62,12 +77,15 @@ entre os dois pontos: 4 arquivos (3 criados + 1 alterado), 9 linhas adicionadas,
     não resolve sozinho: copias já feitas continuam com o valor antigo. Este relatório não
     reproduz o valor.
 
-0.3 [ATENÇÃO] .gitgnore não funciona
+0.3 [RESOLVIDO] .gitgnore não funcionava
   - O arquivo foi criado com o nome ".gitgnore" (falta o "i"). O Git só lê ".gitignore".
   - Comprovado: com o repositório no estado do commit 7e03aca, "git check-ignore .env
-    node_modules" não ignora nada e, após "npm install", "git status" mostra node_modules/ como
-    não rastreado.
-  - Correção: git mv .gitgnore .gitignore   (conteúdo atual correto: ".env" e "node_modules/").
+    node_modules" não ignorava nada e, após "npm install", "git status" mostrava node_modules/
+    como não rastreado.
+  - CORRIGIDO no commit 1a26637 (30/11/2026): o arquivo foi renomeado para ".gitignore"
+    (conteúdo: ".env" e "node_modules/"). Conferido em 03/12/2026 no commit acdb953:
+    "git check-ignore -v .env" aponta para .gitignore:1 e o .env não está entre os arquivos
+    rastreados ("git ls-files").
 
 0.4 Verificações feitas nesta atualização (2026-11-30, Node v22.23.5)
   - npm install + npm test: 33 testes, 33 aprovados, 0 falhas (inalterado em relação ao 3a1cc26).
@@ -76,6 +94,24 @@ entre os dois pontos: 4 arquivos (3 criados + 1 alterado), 9 linhas adicionadas,
     {"erro":"Banco de dados indisponível no momento."}, sem derrubar o processo e sem vazar dados.
   - NÃO verificado: deploy real na Vercel, comportamento do rewrite em produção (em especial se
     req.url chega ao handler com o caminho original /api/...), conexão com o Neon real.
+
+0.5 [NOVO] Alterações de 03/12/2026 (responsividade, README e esta revisão)
+  - style.css (commit acdb953): foram acrescentados media queries (1024px, 768px, 600px, 380px,
+    celular deitado e telas sem hover) e ajustes de base (box-sizing, max-width nas imagens,
+    quebra de texto longo) para o site funcionar em celulares e tablets. Foi feito com auxílio de
+    IA (Claude, da Anthropic), e o próprio arquivo traz um comentário informando isso. Esta
+    alteração é só de estilo: não mexe no banco, na API nem no script.js.
+  - README.md: reescrito, com descrição do projeto, funcionalidades, estrutura, como rodar,
+    deploy na Vercel, API, banco de dados, uso de IA, limitações e créditos. Também foi feito com
+    auxílio de IA. Substitui a descrição do README citada na seção 5 (que só acrescentava
+    instruções de migração, testes e rotas).
+  - Esta revisão do relatório corrigiu informações que estavam desatualizadas: o intervalo de
+    commits analisado, o status do .gitignore (0.3, seção 3 item 13, seção 5 e seção 12 item 6)
+    e a afirmação de que style.css não havia sido alterado.
+  - Verificação do estado atual (commit acdb953): o histórico do git ainda contém a credencial
+    do commit 0d48685 (a seção 0.2 continua valendo); api/index.js e vercel.json permanecem como
+    descritos na seção 0.1; a suíte de testes segue com 33 testes (11 de validação, 5 de migrate
+    e 17 de API), contados no código. Os testes NÃO foram reexecutados nesta revisão.
 
 ----------------------------------------------------------------------------------------------
 1. RESUMO GERAL DO TRABALHO
@@ -160,9 +196,10 @@ Regras de negócio já presentes no código original e preservadas:
 12  BAIXA      package.json sem script "start" (README diz "npm start"); porta lida de
                 process.env.PORT antes de o dotenv ser carregado no server.js.
 13  BAIXA      Sem .gitignore: .env e node_modules/ estão versionados no git do projeto.
-               [ATUALIZADO] Em 3a1cc26 não havia .gitignore. O arquivo criado depois se chama
-               ".gitgnore" e não surte efeito (seção 0.3). node_modules/ não está rastreado no
-               git atual; .env foi rastreado por 9 minutos e continua no histórico (seção 0.2).
+               [ATUALIZADO] Em 3a1cc26 não havia .gitignore. O arquivo criado depois foi
+               nomeado ".gitgnore" (sem efeito) e renomeado para ".gitignore" no commit 1a26637
+               (seção 0.3), e agora funciona. node_modules/ não está rastreado no git atual;
+               .env foi rastreado por 9 minutos e continua no histórico (seção 0.2).
 14  BAIXA      Imports mortos em script_db.js (require('node:console')) e contarBaralho importada
                 no server.js e nunca usada.
 
@@ -210,15 +247,21 @@ CRIADOS (7)
   (o par de TXT ENTREGA/PROMPT.txt e ENTREGA/ALTERACOES_REALIZADAS.txt é só documentação e
    não deve ser copiado para o projeto)
 
-[NOVO] CRIADOS DEPOIS DO 3a1cc26 (3)
+[NOVO] CRIADOS DEPOIS DO 3a1cc26 (3: api/index.js, vercel.json e .gitignore)
   api/index.js           Adaptador serverless da Vercel (4 linhas; ver seção 0.1).
   vercel.json            Rewrite de /api/(.*) para /api/index (3 linhas).
-  .gitgnore              Ignora .env e node_modules/, MAS com nome errado (deveria ser .gitignore).
+  .gitignore             Ignora .env e node_modules/. Foi criado como ".gitgnore" (nome errado) e
+                         renomeado para ".gitignore" no commit 1a26637 (seção 0.3).
 
 [ATUALIZADO] REMOVIDO DO RELATÓRIO: a seção "0. LEIA PRIMEIRO" (commit 916b6e9).
 
-NÃO ALTERADOS (não enviados): .env, index.html, style.css, exercicio.md, pikachu.png,
-charmander.png, pasta .git e node_modules.
+[NOVO] ALTERADOS DEPOIS DO 3a1cc26 (fora do trabalho de banco de dados)
+  style.css              Media queries e ajustes de responsividade, feitos com IA (seção 0.5).
+  README.md              Reescrito com a documentação completa do projeto (seção 0.5).
+
+NÃO ALTERADOS pelo trabalho de banco de dados (não enviados): .env, index.html, exercicio.md,
+pikachu.png, charmander.png, pasta .git e node_modules. O style.css também não foi alterado por
+esse trabalho; a mudança posterior nele está descrita acima e na seção 0.5.
 
 --- O que foi implementado em cada arquivo ---
 
@@ -470,7 +513,9 @@ NÃO executado / limitações dos testes:
     que não exista na PokéAPI.
  6. [ATUALIZADO - CRÍTICO] Segurança do git: a credencial do banco foi enviada ao repositório no
     commit 0d48685 e permanece no histórico (seção 0.2). Rotacionar a senha do banco e atualizar a
-    DATABASE_URL local e na Vercel. Além disso, renomear .gitgnore para .gitignore (seção 0.3).
+    DATABASE_URL local e na Vercel. A rotação da senha NÃO pôde ser conferida por este relatório
+    (depende do painel do provedor). O problema do nome do arquivo de ignore foi RESOLVIDO: o
+    ".gitgnore" foi renomeado para ".gitignore" no commit 1a26637 (seção 0.3).
     Os comandos "git rm --cached" do relatório anterior não são mais necessários: .env já foi
     removido do índice e node_modules/ não está rastreado.
  7. Registros que já existam na sua tabela terão "tipos" vazio (card cinza) - ver seção 8.
