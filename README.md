@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="pikachu.png" alt="Pikachu" width="120">
-<img src="charmander.png" alt="Charmander" width="120">
-<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/9.png" alt="Blastoise" width="120">
+<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png" alt="Charizard" height="170">
+<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png" alt="Venusaur" height="170">
+<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/9.png" alt="Blastoise" height="170">
 
 # Cadastro Pokémon
 
@@ -45,7 +45,7 @@ Os cadastros ficam guardados em um banco PostgreSQL (Neon), então continuam lá
 - 🗑️ **Remoção** de Pokémon direto no card.
 - 💾 **Dados persistentes** em PostgreSQL: recarregar a página não perde o baralho.
 - 📱 **Layout responsivo** para celulares, tablets e desktop.
-- 🔒 **Segurança:** validação também no servidor, consultas SQL parametrizadas e proteção contra injeção de HTML.
+- 🔒 **Segurança:** validação também no servidor, consultas SQL parametrizadas, proteção contra injeção de HTML e [limite de requisições por IP](#-rate-limit) na API.
 
 ## 🛠️ Tecnologias
 
@@ -68,6 +68,7 @@ Cadastro-Pokemon/
 ├── server.js         # servidor HTTP e rotas da API
 ├── script_db.js      # acesso ao banco de dados (Neon via HTTP)
 ├── validacao.js      # validação das entradas no servidor
+├── ratelimit.js      # limite de requisições por IP (rate limit)
 ├── migrate.js        # cria/confere a estrutura do banco
 ├── schema.sql        # estrutura da tabela
 ├── api/index.js      # adaptador para rodar o servidor na Vercel
@@ -106,6 +107,11 @@ Abra **http://localhost:3002** no navegador. Para conferir a conexão com o banc
 | `DATABASE_URL` | ✅ | String de conexão do banco (`postgresql://...`) |
 | `PORT` | ❌ | Porta do servidor (padrão: `3002`) |
 | `NEON_HTTP_ENDPOINT` | ❌ | Usada só em testes ou proxy local; normalmente não definir |
+| `RATE_LIMIT_MAX` | ❌ | Requisições por janela, por IP, em `/api/*` (padrão: `100`) |
+| `RATE_LIMIT_ESCRITA_MAX` | ❌ | `POST`/`PUT`/`PATCH`/`DELETE` por janela, por IP (padrão: `20`) |
+| `RATE_LIMIT_JANELA_SEGUNDOS` | ❌ | Duração da janela em segundos (padrão: `60`) |
+| `RATE_LIMIT_DESATIVADO` | ❌ | `true` desliga o rate limit (não recomendado) |
+| `TRUST_PROXY` | ❌ | `true` faz o servidor confiar no `X-Forwarded-For`. Na Vercel isso já é detectado sozinho |
 
 > ⚠️ **Nunca envie o `.env` para o GitHub.** Ele contém a senha do seu banco e já está no `.gitignore`. Se uma credencial vazar, troque a senha no painel do Neon.
 
@@ -115,7 +121,7 @@ Abra **http://localhost:3002** no navegador. Para conferir a conexão com o banc
 | --- | --- |
 | `npm start` | Inicia o servidor |
 | `npm run migrate` | Cria/confere a estrutura do banco (idempotente e não destrutivo) |
-| `npm test` | Roda os 33 testes automatizados (não usam o seu banco real) |
+| `npm test` | Roda os 49 testes automatizados (não usam o seu banco real) |
 
 ### Deploy na Vercel
 
@@ -148,7 +154,34 @@ Todas as respostas são em JSON.
 }
 ```
 
-**Códigos de resposta mais comuns:** `201` criado · `400` dados inválidos · `404` não encontrado · `409` nome repetido ou baralho cheio · `413` corpo grande demais · `503` banco indisponível.
+**Códigos de resposta mais comuns:** `201` criado · `400` dados inválidos · `404` não encontrado · `409` nome repetido ou baralho cheio · `413` corpo grande demais · `429` muitas requisições · `503` banco indisponível.
+
+## 🚦 Rate limit
+
+A API limita quantas requisições cada IP pode fazer, para evitar abuso (laços de requisições, scripts, cliques repetidos). Passou do limite, o servidor responde `429 Too Many Requests`.
+
+| Limite | O que conta | Padrão |
+| --- | --- | --- |
+| Geral | Todas as requisições para `/api/*` | 100 por minuto, por IP |
+| Escrita | Só `POST`, `PUT`, `PATCH` e `DELETE` | 20 por minuto, por IP |
+
+- O limite é conferido **antes** de ler o corpo da requisição ou consultar o banco, então o excesso custa pouco.
+- A página, o CSS e o JS **não** entram no limite; só a API.
+- Toda resposta da API traz os cabeçalhos `RateLimit-Limit`, `RateLimit-Remaining` e `RateLimit-Reset`. Quando bloqueia, traz também `Retry-After` (em segundos).
+- O site mostra a mensagem do servidor no campo de feedback, sem precisar de nenhuma mudança no front-end.
+- O IP vem da conexão. O cabeçalho `X-Forwarded-For` só é usado quando há um proxy confiável (a Vercel é detectada sozinha, ou use `TRUST_PROXY=true`), porque senão qualquer pessoa poderia inventar o cabeçalho para fugir do limite.
+- Endereços IPv6 são agrupados pelo bloco `/64`, para que trocar de endereço dentro do mesmo bloco não dê um limite novo.
+
+**Exemplo de resposta bloqueada:**
+
+```json
+{
+  "erro": "Muitas requisições. Tente novamente em 42 segundo(s).",
+  "tentarNovamenteEmSegundos": 42
+}
+```
+
+> ⚠️ **Limitação na Vercel:** o contador fica na memória de cada instância da função, e instâncias diferentes não compartilham a contagem. Por isso o limite é aproximado: protege contra abuso simples, mas não contra um ataque distribuído. Para um limite global e exato, use o rate limit do Firewall da Vercel (confira a documentação para ver o que o seu plano oferece) ou um armazenamento compartilhado, como o Redis.
 
 ## 🗄️ Banco de dados
 
@@ -167,7 +200,7 @@ O limite de 12 Pokémon e a unicidade do nome são garantidos de forma atômica:
 
 ## 🤖 Uso de Inteligência Artificial
 
-Este projeto teve ajuda de IA em duas partes. Os detalhes completos estão na pasta [`ai/`](ai/).
+Este projeto teve ajuda de IA em quatro partes. Os detalhes completos estão na pasta [`ai/`](ai/).
 
 ### 1. Conexão com o banco de dados e API (feito com IA)
 
@@ -196,6 +229,10 @@ Os **media queries** do `style.css`, usados para adaptar o site a celulares e ta
 
 Este **README** foi escrito com auxílio de IA a partir do código do projeto.
 
+### 4. Rate limit da API (feito com IA)
+
+O limite de requisições por IP (`ratelimit.js`, a integração no `server.js` e a suíte `test/ratelimit.test.js`, com 16 testes) também foi feito com auxílio de IA. Os detalhes estão em [`ai/ALTERACOES_REALIZADAS.txt`](ai/ALTERACOES_REALIZADAS.txt), na seção 0.6.
+
 Toda a IA utilizada foi o [Claude](https://claude.ai/), da Anthropic.
 
 ## ⚠️ Limitações conhecidas
@@ -205,12 +242,13 @@ Toda a IA utilizada foi o [Claude](https://claude.ai/), da Anthropic.
 - O limite de 12 é aplicado pela aplicação, não por uma regra do próprio banco.
 - Não há tela para editar um Pokémon; a edição existe só na API (`PUT`/`PATCH`).
 - Pokémon cadastrados antes da coluna `tipos` ficam sem tipo (card cinza).
+- O rate limit é em memória: na Vercel (várias instâncias) ele é aproximado e não substitui um limite global (veja [Rate limit](#-rate-limit)).
 
 ## 👨‍💻 Créditos
 
 - **Desenvolvimento:** [Marcos Rosa](https://github.com/marcos-dev86)
 - **Instituição:** ETEC Darcy Pereira de Moraes, prova do 3º bimestre
-- **Integração com banco, API, testes e deploy (com auxílio de IA):** [Claude](https://claude.ai/), da Anthropic
+- **Integração com banco, API, rate limit, testes e deploy (com auxílio de IA):** [Claude](https://claude.ai/), da Anthropic
 - **Responsividade do CSS e documentação (com auxílio de IA):** [Claude](https://claude.ai/), da Anthropic
 - **Dados e imagens dos Pokémon:** [PokéAPI](https://pokeapi.co/) e [PokeAPI/sprites](https://github.com/PokeAPI/sprites)
 - **Banco de dados:** [Neon](https://neon.tech/)
