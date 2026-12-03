@@ -14,21 +14,40 @@
     --cor-font-btn: #830000;
 }
 
+/* ===== Base responsiva ===== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+img {
+    max-width: 100%;
+}
+
 body {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding-top: 40px;
+    margin: 0;
+    padding: 40px 0;
     font-family: Arial, Helvetica, sans-serif;
     background: radial-gradient(#292e3d, var(--cor-fundo));
     min-height: 100vh;
+    overflow-x: hidden;
 }
 
 .titulo-principal {
     color: var(--cor-texto-titulo);
-    font-size: 35px;
-    grid-column: 1 / 3;
+    font-size: clamp(24px, 6vw, 35px);
+    grid-column: 1 / -1;
+    margin: 0;
+    text-align: center;
 }
 
 .txtBranco {
@@ -36,6 +55,7 @@ body {
     color: #f0f0f0;
     padding: 10px;
     border-radius: 10px;
+    text-align: center;
 }
 
 form {
@@ -48,6 +68,15 @@ form {
     border-radius: 24px;
     gap: 20px;
     color: var(--cor-texto-painel);
+    max-width: calc(100% - 40px);
+}
+
+.area {
+    min-width: 0;
+}
+
+.area p {
+    margin: 0 0 6px;
 }
 
 input {
@@ -56,6 +85,7 @@ input {
     background-color: #3a425e;
     border: var(--cor-borda-input);
     color: var(--cor-texto-input);
+    max-width: 100%;
 }
 
 input::placeholder {
@@ -69,6 +99,7 @@ button {
     color: var(--cor-texto-botao);
     border: solid var(--cor-texto-botao) 2px;
     width: 170px;
+    max-width: 100%;
     height: 40px;
     border-radius: 8px;
     margin-top: 20px;
@@ -94,6 +125,14 @@ input:focus {
     display: flex;
     align-items: center;
     justify-content: center;
+    max-width: 100%;
+    padding: 0 20px;
+}
+
+#feedback {
+    margin: 0 20px;
+    text-align: center;
+    overflow-wrap: anywhere;
 }
 
 #container {
@@ -112,6 +151,8 @@ input:focus {
     border-radius: 12px;
     text-align: center;
     width: 220px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 /* .card-pokemon:hover {
@@ -125,11 +166,13 @@ input:focus {
 
 .card-pokemon img {
     width: 150px;
+    max-width: 100%;
     height: auto;
 }
 
 .card-pokemon-campeao img {
     width: 150px;
+    max-width: 100%;
     height: auto;
 }
 
@@ -139,6 +182,7 @@ input:focus {
     right: 8px;
     width: 44px;
     height: 44px;
+    margin-top: 0;
     background: #fdfdfd;
     color: var(--cor-erro);
     font-size: 44px;
@@ -164,5 +208,163 @@ button:hover {
     border-radius: 12px;
     text-align: center;
     width: 220px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    margin: 0 25px 25px 0; /* espaço para a sombra não vazar da tela */
     box-shadow: #FFD70066 5px 5px, #FFD7004D 10px 10px, #FFD70033 15px 15px, #FFD7001A 20px 20px, #FFD7000D 25px 25px;
+}
+
+
+
+/* =====================================================================
+   RESPONSIVIDADE DO SITE (MEDIA QUERIES)
+   Os media queries abaixo foram desenvolvidos com auxílio de
+   Inteligência Artificial (Claude, da Anthropic) e depois revisados
+   por mim.
+   ===================================================================== */
+
+/* ===== Telas grandes / notebooks pequenos ===== */
+@media (max-width: 1024px) {
+    #container {
+        width: 95%;
+    }
+}
+
+/* ===== Tablets (até 768px) ===== */
+@media (max-width: 768px) {
+    body {
+        padding: 24px 0;
+    }
+
+    form {
+        width: calc(100% - 40px);
+        max-width: 560px;
+        padding: 30px;
+        border-radius: 20px;
+    }
+
+    .area input {
+        width: 100%;
+        font-size: 16px; /* evita zoom automático no iOS */
+        padding: 8px;
+    }
+
+    #container {
+        width: 100%;
+        padding: 10px;
+        gap: 16px;
+    }
+
+    .card-pokemon,
+    .card-pokemon-campeao {
+        width: 200px;
+    }
+}
+
+/* ===== Celulares (até 600px) ===== */
+@media (max-width: 600px) {
+    body {
+        padding: 16px 0;
+    }
+
+    form {
+        grid-template-columns: 1fr;
+        margin: 12px;
+        width: calc(100% - 24px);
+        max-width: none;
+        padding: 24px 20px;
+        gap: 16px;
+    }
+
+    .titulo-principal {
+        grid-column: 1;
+    }
+
+    /* botões ocupam a largura toda e ficam empilhados */
+    button {
+        width: 100%;
+        height: 46px; /* alvo de toque maior */
+        margin-top: 0;
+        font-size: 16px;
+    }
+
+    .btn-remover {
+        width: 40px;
+        height: 40px;
+        font-size: 40px;
+    }
+
+    #imgPokemon {
+        min-height: 130px;
+    }
+
+    #container {
+        gap: 14px;
+        padding: 10px 12px;
+    }
+
+    .card-pokemon,
+    .card-pokemon-campeao {
+        width: 100%;
+        max-width: 280px;
+    }
+
+    .card-pokemon-campeao {
+        margin: 0 12px 12px 0;
+        box-shadow: #FFD70066 3px 3px, #FFD7004D 6px 6px, #FFD70033 9px 9px, #FFD7001A 12px 12px;
+    }
+
+    .espaco {
+        margin-top: 79px;
+    }
+}
+
+/* ===== Celulares pequenos (até 380px) ===== */
+@media (max-width: 380px) {
+    form {
+        margin: 8px;
+        width: calc(100% - 16px);
+        padding: 20px 14px;
+        border-radius: 16px;
+    }
+
+    .card-pokemon,
+    .card-pokemon-campeao {
+        padding: 14px;
+    }
+
+    .card-pokemon img,
+    .card-pokemon-campeao img {
+        width: 120px;
+    }
+}
+
+/* ===== Celular deitado (pouca altura) ===== */
+@media (max-height: 480px) and (orientation: landscape) {
+    body {
+        padding: 12px 0;
+    }
+
+    #imgPokemon {
+        min-height: 110px;
+    }
+}
+
+/* ===== Em telas de toque, não "gruda" o efeito hover ===== */
+@media (hover: none) {
+    button:hover {
+        transform: none;
+        background: var(--cor-destaque);
+        color: var(--cor-texto-botao);
+    }
+
+    #btn-reset:hover {
+        background: var(--cor-font-btn);
+        color: var(--cor-texto-botao);
+    }
+
+    .btn-remover:hover {
+        background: #fdfdfd;
+        color: var(--cor-erro);
+    }
 }
