@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node server.js",
     "migrate": "node migrate.js",
-    "test": "node --test test/validacao.test.js test/migrate.test.js test/api.test.js"
+    "test": "node --test test/validacao.test.js test/ratelimit.test.js test/migrate.test.js test/api.test.js"
   },
   "dependencies": {
     "dotenv": "^18.0.9"
